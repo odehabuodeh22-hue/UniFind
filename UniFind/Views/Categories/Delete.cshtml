@@ -1,0 +1,40 @@
+@model CategoryRowVm
+@{
+    ViewData["Title"] = "حذف فئة";
+    ViewData["Subtitle"] = "لا يمكن التراجع عن هذا الإجراء.";
+}
+
+<section class="auth-card mx-auto bg-dark-surface-container border border-dark-error/40 rounded-2xl p-gutter-lg shadow-xl flex flex-col gap-gutter-md">
+    <div class="flex items-start gap-gutter-sm">
+        <span class="w-10 h-10 rounded-lg bg-dark-error-container text-dark-on-error-container flex items-center justify-center shrink-0" aria-hidden="true">
+            <span class="material-symbols-outlined text-title-md">warning</span>
+        </span>
+        <div>
+            <h2 class="font-title text-title-lg text-dark-on-surface">هل أنت متأكد من حذف هذه الفئة؟</h2>
+            <p class="font-body text-body-md text-dark-on-surface-variant">سيُحذف ربط الفئة بالبلاغات القديمة.</p>
+        </div>
+    </div>
+
+    <dl class="grid grid-cols-2 gap-gutter-sm font-body text-body-md">
+        <dt class="text-dark-on-surface-variant">الفئة</dt>
+        <dd class="text-dark-on-surface">@Model.NameAr</dd>
+        <dt class="text-dark-on-surface-variant">عدد البلاغات</dt>
+        <dd class="text-dark-on-surface tabular-nums">@Model.ReportsCount</dd>
+    </dl>
+
+    @if (Model.ReportsCount > 0)
+    {
+        <div role="alert" class="rounded-lg border border-dark-tertiary/40 bg-dark-surface-container-low px-gutter-md py-gutter-sm font-body text-body-md text-dark-on-surface">
+            هذه الفئة مرتبطة ببلاغات ولا يمكن حذفها. يمكنك <a asp-action="Edit" asp-route-id="@Model.Id" class="text-dark-primary font-label hover:underline">تعطيلها</a> بدل ذلك.
+        </div>
+    }
+
+    <form asp-action="Delete" method="post" class="flex flex-wrap items-center gap-gutter-sm pt-gutter-sm border-t border-dark-outline-variant/60">
+        <input type="hidden" name="id" value="@Model.Id" />
+        <button type="submit" class="tactile-btn inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-lg bg-dark-error text-dark-on-error font-label text-label-lg shadow-md" disabled="@(Model.ReportsCount > 0)">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span>
+            <span>نعم، احذف</span>
+        </button>
+        <a asp-action="Index" class="tactile-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-lg border border-dark-outline-variant text-dark-on-surface font-label text-label-lg hover:border-dark-primary">رجوع</a>
+    </form>
+</section>

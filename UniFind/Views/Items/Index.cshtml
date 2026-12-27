@@ -1,0 +1,144 @@
+@model ItemsIndexViewModel
+@{
+    ViewData["Title"] = Model.IsAdminView ? "جميع البلاغات" : "بلاغاتي";
+    ViewData["Subtitle"] = "تابع حالة بلاغاتك النشطة، عدّل التفاصيل، أو استعرض جميع بلاغات الحرم الجامعي.";
+}
+
+@section PageActions {
+    <span class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-lg bg-dark-surface-container-low border border-dark-outline-variant font-label text-label-lg text-dark-on-surface">
+        <span class="material-symbols-outlined text-title-md text-dark-primary" aria-hidden="true">folder_managed</span>
+        <span>@(Model.IsAdminView ? "جميع البلاغات" : "بلاغاتي")</span>
+        <span class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums" dir="ltr">(@Model.Items.Count)</span>
+    </span>
+    <a asp-action="Create" class="tactile-btn btn-shimmer inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-lg bg-dark-primary text-dark-on-primary font-label text-label-lg shadow-md shadow-dark-primary/20">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_circle</span>
+        <span>بلاغ جديد</span>
+    </a>
+}
+
+<section class="anim-enter bg-dark-surface-container border border-dark-outline-variant rounded-2xl p-gutter-md flex flex-wrap items-center justify-between gap-gutter-md shadow-md">
+    <div class="flex flex-wrap items-center gap-gutter-xs" role="group" aria-label="تصفية حسب النوع">
+        <button type="button" data-type="all" class="type-pill tactile-btn px-gutter-md py-gutter-xs rounded-full bg-dark-primary/15 text-dark-primary border border-dark-primary/30 font-label text-label-lg">الكل</button>
+        <button type="button" data-type="lost" class="type-pill tactile-btn px-gutter-md py-gutter-xs rounded-full bg-dark-surface-container-low text-dark-on-surface-variant border border-dark-outline-variant hover:border-dark-primary font-label text-label-lg">مفقود</button>
+        <button type="button" data-type="found" class="type-pill tactile-btn px-gutter-md py-gutter-xs rounded-full bg-dark-surface-container-low text-dark-on-surface-variant border border-dark-outline-variant hover:border-dark-primary font-label text-label-lg">موجود</button>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-gutter-sm flex-1 justify-end min-w-[260px]">
+        <div class="relative flex-1 max-w-sm">
+            <span class="material-symbols-outlined text-title-md text-dark-on-surface-variant absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+            <input id="report-search" type="search" placeholder="ابحث بالاسم أو الكود #UF-..." class="w-full pr-10 pl-3 py-gutter-xs rounded-lg bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface placeholder:text-dark-on-surface-variant focus:border-dark-primary focus:ring-0 font-body text-body-md" />
+        </div>
+        <select id="status-filter" aria-label="تصفية حسب الحالة" class="px-gutter-md py-gutter-xs rounded-lg bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface focus:border-dark-primary focus:ring-0 font-label text-label-lg">
+            <option value="all">كل الحالات</option>
+            <option value="active">نشط</option>
+            <option value="verifying">قيد التحقق</option>
+            <option value="resolved">تم التسليم</option>
+        </select>
+    </div>
+</section>
+
+<section id="reports-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-lg">
+    @if (Model.Items.Count == 0)
+    {
+        <div class="col-span-full flex flex-col items-center gap-gutter-sm rounded-2xl border border-dark-outline-variant/80 bg-dark-surface-container p-gutter-xl text-center">
+            <span class="material-symbols-outlined text-headline-lg text-dark-primary" aria-hidden="true">inventory_2</span>
+            <p class="font-title text-title-lg text-dark-on-surface">ما عندك بلاغات بعد</p>
+            <p class="font-body text-body-md text-dark-on-surface-variant">ابدأ ببلاغ جديد وشغّل الرادار.</p>
+            <a asp-action="Create" class="tactile-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-lg bg-dark-primary text-dark-on-primary font-label text-label-lg">بلاغ جديد</a>
+        </div>
+    }
+    <div id="filter-empty" hidden class="col-span-full rounded-2xl border border-dark-outline-variant/80 bg-dark-surface-container p-gutter-lg text-center font-body text-body-md text-dark-on-surface-variant">
+        لا توجد بلاغات مطابقة للتصفية الحالية.
+    </div>
+    @foreach (var i in Model.Items)
+    {
+        <article data-kind="@(i.Type == ReportType.Lost ? "lost" : "found")" data-status="@(i.Status == ReportStatus.Returned ? "resolved" : i.Status == ReportStatus.Matched || i.Status == ReportStatus.Verified ? "verifying" : "active")" class="report-card tactile-card spotlight-card anim-enter bg-dark-surface-container border border-dark-outline-variant rounded-2xl overflow-hidden flex flex-col shadow-lg">
+            <div class="relative h-44 bg-dark-surface-container-low overflow-hidden group">
+                @if (!string.IsNullOrEmpty(i.ImagePath))
+                {
+                    <img src="@i.ImagePath" alt="@i.Title" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                }
+                else
+                {
+                    <div class="w-full h-full flex items-center justify-center text-dark-on-surface-variant/60" aria-hidden="true">
+                        <span class="material-symbols-outlined text-display-lg">@(i.Type == ReportType.Lost ? "search" : "inventory_2")</span>
+                    </div>
+                }
+                <div class="absolute top-3 right-3 flex items-center gap-gutter-xs">
+                    <span class="px-gutter-sm py-0.5 rounded-full bg-dark-secondary-container text-dark-on-secondary-container font-label text-label-sm shadow">@Labels.Type(i.Type)</span>
+                    <span class="px-gutter-sm py-0.5 rounded-full bg-info-container text-on-info-container font-label text-label-sm shadow">@Labels.Status(i.Status)</span>
+                </div>
+                <span class="absolute bottom-3 left-3 font-mono text-mono-sm px-gutter-sm py-0.5 rounded bg-dark-surface-container/90 backdrop-blur border border-dark-outline-variant text-dark-primary tabular-nums" dir="ltr">#@i.ReferenceCode</span>
+            </div>
+            <div class="p-gutter-md flex-1 flex flex-col justify-between gap-gutter-md">
+                <div>
+                    <div class="flex items-center gap-gutter-xs mb-1">
+                        <span class="material-symbols-outlined text-title-md text-dark-secondary" aria-hidden="true">location_on</span>
+                        <span class="font-label text-label-sm text-dark-secondary">@i.LocationName</span>
+                    </div>
+                    <h2 class="font-title text-title-md text-dark-on-surface">@i.Title</h2>
+                    <p class="font-body text-body-md text-dark-on-surface-variant mt-1 line-clamp-2">@i.CategoryName • @ArabicFormat.TimeAgo(i.CreatedAt)</p>
+                </div>
+                <div class="flex items-center justify-between gap-gutter-xs pt-gutter-sm border-t border-dark-outline-variant/60">
+                    <a href="@Url.Action("Details", "Items", new { id = i.Id })" class="tactile-btn flex-1 inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-lg bg-dark-primary text-dark-on-primary font-label text-label-lg">
+                        <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+                        <span>التفاصيل</span>
+                    </a>
+                    @if (i.Status != ReportStatus.Returned)
+                    {
+                        <a href="@Url.Action("Edit", "Items", new { id = i.Id })" aria-label="تعديل" title="تعديل" class="tactile-btn inline-flex items-center justify-center w-9 h-9 rounded-lg bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface hover:border-dark-primary">
+                            <span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span>
+                        </a>
+                        <a href="@Url.Action("Delete", "Items", new { id = i.Id })" aria-label="حذف" title="حذف" class="tactile-btn inline-flex items-center justify-center w-9 h-9 rounded-lg bg-dark-error-container text-dark-on-error-container">
+                            <span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span>
+                        </a>
+                    }
+                </div>
+            </div>
+        </article>
+    }
+</section>
+
+@section Scripts {
+    <script>
+        (function () {
+            var activeType = 'all';
+            var searchInput = document.getElementById('report-search');
+            var statusSelect = document.getElementById('status-filter');
+            var cards = document.querySelectorAll('.report-card');
+            var empty = document.getElementById('filter-empty');
+
+            function filterCards() {
+                var q = (searchInput && searchInput.value ? searchInput.value : '').trim().toLowerCase();
+                var st = statusSelect ? statusSelect.value : 'all';
+                var shown = 0;
+                cards.forEach(function (card) {
+                    var typeOk = activeType === 'all' || card.dataset.kind === activeType;
+                    var statusOk = st === 'all' || card.dataset.status === st;
+                    var textOk = !q || card.textContent.toLowerCase().indexOf(q) !== -1;
+                    var visible = typeOk && statusOk && textOk;
+                    card.hidden = !visible;
+                    if (visible) shown++;
+                });
+                if (empty) empty.hidden = shown !== 0;
+            }
+
+            document.querySelectorAll('.type-pill').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    activeType = btn.dataset.type;
+                    document.querySelectorAll('.type-pill').forEach(function (b) {
+                        var on = b === btn;
+                        b.className = on
+                            ? 'type-pill tactile-btn px-gutter-md py-gutter-xs rounded-full bg-dark-primary/15 text-dark-primary border border-dark-primary/30 font-label text-label-lg'
+                            : 'type-pill tactile-btn px-gutter-md py-gutter-xs rounded-full bg-dark-surface-container-low text-dark-on-surface-variant border border-dark-outline-variant hover:border-dark-primary font-label text-label-lg';
+                    });
+                    filterCards();
+                });
+            });
+
+            if (searchInput) searchInput.addEventListener('input', filterCards);
+            if (statusSelect) statusSelect.addEventListener('change', filterCards);
+            filterCards();
+        })();
+    </script>
+}

@@ -1,0 +1,150 @@
+@model ChatThreadViewModel
+@{
+    ViewData["Title"] = "محادثة التسليم";
+    ViewData["Subtitle"] = "اتفقوا على مكان وموعد التسليم. ننصح بلقاء عام داخل الحرم.";
+    ViewData["Wide"] = true;
+}
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+
+    <aside class="lg:col-span-4 rounded-2xl border border-dark-outline-variant/80 bg-dark-surface-container overflow-hidden shadow-lg order-2 lg:order-1">
+        <div class="p-gutter-md flex items-center justify-between gap-gutter-sm border-b border-dark-outline-variant/60">
+            <h2 class="font-title text-title-md text-dark-on-surface">المحادثات</h2>
+            <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-dark-secondary-container text-dark-on-secondary-container font-label text-label-sm">@Model.Threads.Count</span>
+        </div>
+        <div class="max-h-[60vh] overflow-y-auto divide-y divide-dark-outline-variant/40">
+            @if (Model.Threads.Count == 0)
+            {
+                <p class="p-gutter-md font-body text-body-md text-dark-on-surface-variant">لا توجد محادثات أخرى.</p>
+            }
+            @foreach (var c in Model.Threads)
+            {
+                <a asp-action="Thread" asp-route-id="@c.ThreadId" class="flex gap-gutter-sm p-gutter-md transition-colors hover:bg-dark-surface-container-low @(c.ThreadId == Model.ThreadId ? "bg-dark-primary/10" : "")">
+                    <span class="relative shrink-0">
+                        @if (!string.IsNullOrEmpty(c.PeerImage))
+                        {
+                            <img src="@c.PeerImage" alt="@c.PeerName" class="w-10 h-10 rounded-full object-cover" />
+                        }
+                        else
+                        {
+                            <span class="w-10 h-10 rounded-full bg-dark-primary text-dark-on-primary flex items-center justify-center font-title">@c.PeerName.Substring(0, 1)</span>
+                        }
+                        @if (c.IsOnline)
+                        {
+                            <span role="status" aria-label="متصل الآن" class="absolute bottom-0 left-0 w-2.5 h-2.5 rounded-full bg-success ring-2 ring-dark-surface-container"></span>
+                        }
+                    </span>
+                    <span class="flex-1 min-w-0 flex flex-col gap-0.5">
+                        <span class="flex items-center justify-between gap-gutter-xs">
+                            <strong class="font-title text-title-md text-dark-on-surface truncate">@c.PeerName</strong>
+                            <small class="font-body text-label-sm text-dark-on-surface-variant shrink-0">@ArabicFormat.TimeAgo(c.LastAt)</small>
+                        </span>
+                        <small class="font-body text-label-sm text-dark-secondary truncate">@c.ItemTitle @(c.IsClosed ? "• تم التسليم" : "")</small>
+                        <span class="font-body text-body-md text-dark-on-surface-variant truncate">@(c.LastMessage ?? "ابدأ المحادثة: اقترح مكان اللقاء")</span>
+                    </span>
+                    @if (c.Unread > 0)
+                    {
+                        <span class="shrink-0 inline-flex items-center justify-center min-w-5 h-5 px-gutter-xs rounded-full bg-dark-primary text-dark-on-primary font-label text-label-sm">@c.Unread</span>
+                    }
+                </a>
+            }
+        </div>
+    </aside>
+
+    <div class="lg:col-span-8 rounded-2xl border border-dark-outline-variant/80 bg-dark-surface-container flex flex-col overflow-hidden shadow-lg order-1 lg:order-2">
+
+        <div class="p-gutter-md flex items-start justify-between flex-wrap gap-gutter-sm border-b border-dark-outline-variant/60">
+            <div class="min-w-0">
+                <a asp-action="Index" class="inline-flex items-center gap-1 font-label text-label-sm text-dark-primary hover:underline">
+                    <span class="material-symbols-outlined text-label-sm" aria-hidden="true">chevron_right</span>
+                    كل المحادثات
+                </a>
+                <h2 class="font-title text-title-lg text-dark-on-surface truncate">@Model.PeerDisplayName</h2>
+                <p class="font-body text-body-md text-dark-on-surface-variant flex flex-wrap items-center gap-1">
+                    <span>@(Model.IsPeerOnline ? "متصل الآن" : "غير متصل")</span>
+                    <span>•</span>
+                    <span class="truncate">@Model.ItemContext.Title</span>
+                    <span class="font-mono text-mono-sm" dir="ltr">#@Model.ItemContext.ReferenceCode</span>
+                </p>
+                <div class="flex flex-wrap items-center gap-gutter-xs mt-1">
+                    <span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">اتصال آمن</span>
+                    <span id="chat-connection" class="font-label text-label-sm text-dark-on-surface-variant">جارٍ الاتصال الآمن…</span>
+                </div>
+            </div>
+            @if (Model.CanMarkReturned)
+            {
+                <form asp-action="MarkReturned" asp-route-id="@Model.ThreadId" method="post" onsubmit="return confirm('هل استلمت الغرض فعلاً؟');">
+                    <button type="submit" class="tactile-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-lg bg-success text-on-success font-label text-label-lg shadow-md">
+                        <span class="material-symbols-outlined text-title-md" aria-hidden="true">task_alt</span>
+                        <span>تم الاستلام</span>
+                    </button>
+                </form>
+            }
+        </div>
+
+        <div class="p-gutter-md flex items-center gap-gutter-sm border-b border-dark-outline-variant/60 bg-dark-surface-container-low/60">
+            @if (!string.IsNullOrEmpty(Model.ItemContext.ImagePath))
+            {
+                <img src="@Model.ItemContext.ImagePath" alt="" class="w-10 h-10 rounded-lg object-cover shrink-0" />
+            }
+            else
+            {
+                <span class="w-10 h-10 rounded-lg bg-dark-surface-container-lowest border border-dark-outline-variant flex items-center justify-center shrink-0" aria-hidden="true">
+                    <span class="material-symbols-outlined text-dark-on-surface-variant">inventory_2</span>
+                </span>
+            }
+            <div class="flex-1 min-w-0">
+                <p class="font-title text-title-md text-dark-on-surface truncate">@Model.ItemContext.Title</p>
+                <p class="font-body text-body-md text-dark-on-surface-variant truncate">@Model.ItemContext.LocationName • <span class="font-mono text-dark-secondary" dir="ltr">#@Model.ItemContext.ReferenceCode</span></p>
+            </div>
+            <span class="shrink-0 px-3 py-1 rounded-full font-label text-label-sm @(Model.IsClosed ? "bg-success-container text-on-success-container" : "bg-dark-secondary-container text-dark-on-secondary-container")">@(Model.IsClosed ? "تم التسليم" : "قيد التسليم")</span>
+        </div>
+
+        <div id="chat-messages" data-thread-id="@Model.ThreadId" data-user-id="@Model.CurrentUserId" class="p-gutter-md overflow-y-auto h-[52vh] min-h-[280px] bg-dark-surface-container-lowest/70">
+            <div class="rounded-lg bg-dark-secondary-container/25 border border-dark-secondary/30 text-dark-on-surface flex items-start gap-gutter-sm p-gutter-sm" style="max-width:100%">
+                <span class="material-symbols-outlined text-title-md text-dark-secondary shrink-0">verified_user</span>
+                <p class="font-body text-body-md">لا تشارك كلمة مرورك أو رمز التحقق. اتفقوا على مكان عام داخل الحرم.</p>
+            </div>
+            @foreach (var m in Model.Messages)
+            {
+                <div class="chat-row @(m.IsMine ? "mine" : "theirs")" data-mid="@m.MessageId">
+                    <div class="chat-bubble">@m.Body</div>
+                    <span class="chat-meta" dir="ltr">
+                        <span class="chat-time">@ArabicFormat.Clock(m.SentAt)</span>
+                        @if (m.IsMine)
+                        {
+                            var status = m.IsRead ? "read" : m.IsDelivered ? "delivered" : "sent";
+                            var label = m.IsRead ? "انقرأت" : m.IsDelivered ? "وصلت" : "أُرسلت";
+                            <span class="material-symbols-outlined tick @status" data-status="@status" role="img" aria-label="@label" title="@label">@(status == "sent" ? "done" : "done_all")</span>
+                        }
+                    </span>
+                </div>
+            }
+        </div>
+
+        @if (Model.IsClosed)
+        {
+            <p role="status" class="p-gutter-md text-center font-label text-label-lg text-success">تم إغلاق البلاغ كـ «تم التسليم»</p>
+        }
+        else
+        {
+            <div id="typing" class="typing px-gutter-md text-dark-on-surface-variant">@Model.PeerDisplayName يكتب الآن...</div>
+            <div class="px-gutter-md py-gutter-sm flex flex-wrap gap-gutter-xs border-t border-dark-outline-variant/60">
+                @foreach (var spot in Model.MeetingSpots)
+                {
+                    <button type="button" class="meet-chip tactile-btn px-3 py-1 rounded-full border border-dark-outline-variant bg-dark-surface-container text-dark-on-surface font-label text-label-sm hover:border-dark-primary" data-text="ممكن نلتقي عند @spot؟">@spot</button>
+                }
+            </div>
+            <div class="p-gutter-md border-t border-dark-outline-variant/60 flex items-center gap-gutter-sm">
+                <input id="chat-input" maxlength="1000" autocomplete="off" placeholder="اكتب رسالتك هنا..." aria-label="نص الرسالة" class="flex-1 rounded-lg bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface px-gutter-md py-gutter-sm font-body text-body-md focus:border-dark-primary focus:ring-2 focus:ring-dark-primary/25 focus:outline-none" />
+                <button id="chat-send" type="button" aria-label="إرسال" class="tactile-btn inline-flex items-center justify-center w-11 h-11 rounded-lg bg-dark-primary text-dark-on-primary shadow-md">
+                    <span class="material-symbols-outlined">send</span>
+                </button>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/chat.js" asp-append-version="true"></script>
+}

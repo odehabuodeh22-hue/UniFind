@@ -1,0 +1,51 @@
+@model UsersEditViewModel
+@{
+    ViewData["Title"] = "تعديل مستخدم";
+    ViewData["Subtitle"] = "غيّر الاسم أو الكلية أو صلاحية الحساب.";
+    var roles = (string[])ViewBag.Roles;
+    var colleges = (IEnumerable<string>)ViewBag.Colleges;
+}
+
+<section class="auth-card mx-auto bg-dark-surface-container border border-dark-outline-variant rounded-2xl p-gutter-lg shadow-xl">
+    <form asp-action="Edit" method="post" class="flex flex-col gap-gutter-md">
+        <div asp-validation-summary="ModelOnly" class="rounded-lg border border-dark-error/40 bg-dark-error-container text-dark-on-error-container px-gutter-md py-gutter-sm font-body text-body-md"></div>
+        <input type="hidden" asp-for="Id" />
+
+        <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-lg text-dark-on-surface">البريد الجامعي</span>
+            <input value="@Model.UniversityEmail" disabled dir="ltr" class="w-full rounded-lg border border-dark-outline-variant bg-dark-surface-container-low px-gutter-md py-gutter-sm font-mono text-mono-sm text-dark-on-surface-variant" />
+        </label>
+
+        <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-lg text-dark-on-surface">الاسم</span>
+            <input asp-for="FullName" class="w-full rounded-lg border border-dark-outline-variant bg-dark-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-dark-on-surface focus:border-dark-primary focus:ring-2 focus:ring-dark-primary/25 focus:outline-none" />
+            <span asp-validation-for="FullName" class="font-body text-label-sm text-dark-error"></span>
+        </label>
+
+        <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-lg text-dark-on-surface">الكلية</span>
+            <select asp-for="CollegeName" asp-items="@(new SelectList(colleges))" class="w-full rounded-lg border border-dark-outline-variant bg-dark-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-dark-on-surface focus:border-dark-primary focus:ring-2 focus:ring-dark-primary/25 focus:outline-none">
+                @if (!colleges.Contains(Model.CollegeName)) { <option value="@Model.CollegeName">@Model.CollegeName</option> }
+            </select>
+            <span asp-validation-for="CollegeName" class="font-body text-label-sm text-dark-error"></span>
+        </label>
+
+        <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-lg text-dark-on-surface">الدور (الصلاحية)</span>
+            <select asp-for="Role" asp-items="@(new SelectList(roles))" class="w-full rounded-lg border border-dark-outline-variant bg-dark-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-dark-on-surface focus:border-dark-primary focus:ring-2 focus:ring-dark-primary/25 focus:outline-none"></select>
+            <span asp-validation-for="Role" class="font-body text-label-sm text-dark-error"></span>
+        </label>
+
+        <div class="flex flex-wrap items-center gap-gutter-sm pt-gutter-sm border-t border-dark-outline-variant/60">
+            <button type="submit" class="tactile-btn inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-lg bg-dark-primary text-dark-on-primary font-label text-label-lg shadow-md">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">check</span>
+                <span>حفظ</span>
+            </button>
+            <a asp-action="Index" class="tactile-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-lg border border-dark-outline-variant text-dark-on-surface font-label text-label-lg hover:border-dark-primary">إلغاء</a>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

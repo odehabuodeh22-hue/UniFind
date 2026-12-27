@@ -1,0 +1,5 @@
+# Local credentials and load-test sessions
+tests/load/*sessions*.txt
+.keys/
+wwwroot/upload/*
+!wwwroot/upload/.gitkeep

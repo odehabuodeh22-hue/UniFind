@@ -1,0 +1,73 @@
+@model UserSignLoginViewModel
+@{
+    ViewData["Title"] = "تسجيل الدخول";
+    ViewData["Auth"] = true;
+    ViewData["HidePageHead"] = true;
+}
+
+<section class="anim-enter auth-card mx-auto bg-dark-surface-container border border-dark-outline-variant rounded-2xl p-gutter-lg sm:p-8 shadow-2xl flex flex-col gap-gutter-lg">
+    <div class="text-center flex flex-col items-center gap-gutter-xs">
+        <div class="w-16 h-16 rounded-full bg-light-surface-container-lowest p-1.5 border-2 border-dark-primary/50 shadow-lg mb-1">
+            <img src="~/Img/logo.png" alt="شعار جامعة الزرقاء" class="w-full h-full object-contain rounded-full" />
+        </div>
+        <h1 class="font-headline text-headline-lg text-dark-on-surface">تسجيل الدخول</h1>
+        <p class="font-body text-body-md text-dark-on-surface-variant">ادخل إلى حسابك الجامعي في <span class="font-mono text-mono-sm text-dark-primary" dir="ltr">UniFind</span></p>
+    </div>
+
+    <form asp-controller="UserSign" asp-action="Login" method="post" class="flex flex-col gap-gutter-md">
+        <div asp-validation-summary="ModelOnly" class="rounded-lg border border-dark-error/40 bg-dark-error-container text-dark-on-error-container px-gutter-md py-gutter-sm font-body text-body-md"></div>
+        <input type="hidden" name="ReturnUrl" value="@Model.ReturnUrl" />
+
+        <div>
+            <label for="login-email" class="block font-label text-label-lg text-dark-on-surface mb-1.5">البريد الجامعي</label>
+            <div class="relative">
+                <span class="material-symbols-outlined text-title-md text-dark-on-surface-variant absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">mail</span>
+                <input name="UniversityEmail" value="@Model.UniversityEmail" id="login-email" type="email" dir="ltr" required autocomplete="username" placeholder="student@zu.edu.jo" class="w-full pr-10 pl-3 py-2.5 rounded-lg bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface placeholder:text-dark-on-surface-variant font-mono text-mono-sm focus:border-dark-primary focus:ring-2 focus:ring-dark-primary/25 focus:outline-none" />
+            </div>
+        </div>
+
+        <div>
+            <div class="flex items-center justify-between mb-1.5">
+                <label for="login-pass" class="font-label text-label-lg text-dark-on-surface">كلمة المرور</label>
+                <a asp-action="ForgotPassword" class="font-label text-label-sm text-dark-secondary hover:text-dark-primary">نسيت كلمة المرور؟</a>
+            </div>
+            <div class="relative">
+                <span class="material-symbols-outlined text-title-md text-dark-on-surface-variant absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">lock</span>
+                <input name="Password" id="login-pass" type="password" required autocomplete="current-password" placeholder="••••••••" class="w-full pr-10 pl-10 py-2.5 rounded-lg bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface placeholder:text-dark-on-surface-variant focus:border-dark-primary focus:ring-2 focus:ring-dark-primary/25 focus:outline-none" />
+                <button type="button" id="toggle-pass" aria-label="إظهار أو إخفاء كلمة المرور" class="absolute left-3 top-1/2 -translate-y-1/2 text-dark-on-surface-variant hover:text-dark-primary">
+                    <span class="material-symbols-outlined text-title-md">visibility</span>
+                </button>
+            </div>
+        </div>
+
+        <label class="inline-flex items-center gap-gutter-xs cursor-pointer select-none">
+            <input name="RememberMe" value="true" type="checkbox" checked class="rounded border-dark-outline-variant bg-dark-surface-container-low text-dark-primary focus:ring-dark-primary" />
+            <span class="font-body text-body-md text-dark-on-surface-variant">تذكرني على هذا الجهاز</span>
+        </label>
+
+        <button type="submit" class="tactile-btn btn-shimmer w-full inline-flex items-center justify-center gap-gutter-sm bg-dark-primary text-dark-on-primary hover:bg-dark-primary-container font-label text-label-lg px-gutter-lg py-gutter-sm rounded-lg shadow-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">login</span>
+            <span>تسجيل الدخول</span>
+        </button>
+    </form>
+
+    <div class="pt-gutter-md border-t border-dark-outline-variant/60 text-center flex flex-wrap items-center justify-center gap-1">
+        <span class="font-body text-body-md text-dark-on-surface-variant">ليس لديك حساب؟</span>
+        <a asp-action="SignUp" class="font-label text-label-lg text-dark-primary hover:text-dark-secondary">إنشاء حساب جديد</a>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        (function () {
+            var btn = document.getElementById('toggle-pass');
+            var pass = document.getElementById('login-pass');
+            if (!btn || !pass) return;
+            btn.addEventListener('click', function () {
+                var show = pass.type === 'password';
+                pass.type = show ? 'text' : 'password';
+                btn.querySelector('.material-symbols-outlined').textContent = show ? 'visibility_off' : 'visibility';
+            });
+        })();
+    </script>
+}

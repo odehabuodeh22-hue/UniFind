@@ -1,0 +1,17 @@
+@model List<CategoryRowVm>
+@{
+    ViewData["Title"] = "إدارة الفئات";
+    ViewData["Subtitle"] = "الفئات التي يختارها الطلبة عند الإبلاغ";
+}
+
+<div class="flex flex-col gap-gutter-lg">
+@section PageActions {
+  <a asp-action="Create" class="tactile-btn btn-shimmer inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-lg bg-dark-primary text-dark-on-primary font-label text-label-lg shadow-md"><span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span><span>فئة جديدة</span></a>
+}
+  <div class="bg-dark-surface-container border border-dark-outline-variant/80 rounded-xl shadow-lg overflow-x-auto"><table class="w-full"><thead><tr><th class="p-gutter-sm text-start font-label text-label-lg text-dark-on-surface-variant">#</th><th class="p-gutter-sm text-start font-label text-label-lg text-dark-on-surface-variant">الاسم</th><th class="p-gutter-sm text-start font-label text-label-lg text-dark-on-surface-variant">English</th><th class="p-gutter-sm text-start font-label text-label-lg text-dark-on-surface-variant">الحالة</th><th class="p-gutter-sm text-start font-label text-label-lg text-dark-on-surface-variant">عدد البلاغات</th><th class="p-gutter-sm text-start font-label text-label-lg text-dark-on-surface-variant">إجراءات</th></tr></thead><tbody>
+@foreach (var c in Model)
+{
+<tr class="border-t border-dark-outline-variant/60"><td class="p-gutter-sm font-body text-body-md text-dark-on-surface-variant">@c.DisplayOrder</td><td class="p-gutter-sm font-body text-body-md text-dark-on-surface-variant">@c.NameAr</td><td class="p-gutter-sm font-body text-body-md text-dark-on-surface-variant"><span dir="ltr">@c.NameEn</span></td><td class="p-gutter-sm font-body text-body-md text-dark-on-surface-variant">@(c.IsActive ? "نشطة" : "معطّلة")</td><td class="p-gutter-sm font-body text-body-md text-dark-on-surface-variant">@c.ReportsCount</td><td class="p-gutter-sm whitespace-nowrap"><a asp-action="Edit" asp-route-id="@c.Id" title="تعديل" class="text-dark-primary material-symbols-outlined text-title-md">edit</a> <a asp-action="Delete" asp-route-id="@c.Id" title="حذف" class="material-symbols-outlined text-title-md" style="color:#ef4444">delete</a></td></tr>
+}
+  </tbody></table></div>
+</div>

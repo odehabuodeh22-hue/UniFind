@@ -1,0 +1,22 @@
+@model CategoriesEditViewModel
+@{
+    ViewData["Title"] = "فئة جديدة";
+    ViewData["Subtitle"] = "أضف فئة يستخدمها الطلبة عند الإبلاغ.";
+}
+
+<section class="auth-card mx-auto bg-dark-surface-container border border-dark-outline-variant rounded-2xl p-gutter-lg shadow-xl">
+    <form asp-action="Create" method="post" class="flex flex-col gap-gutter-lg">
+        <partial name="_Form" model="Model" />
+        <div class="flex flex-wrap items-center gap-gutter-sm pt-gutter-sm border-t border-dark-outline-variant/60">
+            <button type="submit" class="tactile-btn inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-lg bg-dark-primary text-dark-on-primary font-label text-label-lg shadow-md">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">check</span>
+                <span>حفظ</span>
+            </button>
+            <a asp-action="Index" class="tactile-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-lg border border-dark-outline-variant text-dark-on-surface font-label text-label-lg hover:border-dark-primary">إلغاء</a>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

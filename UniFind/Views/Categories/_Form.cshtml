@@ -1,0 +1,29 @@
+@model CategoriesEditViewModel
+
+<div asp-validation-summary="ModelOnly" class="rounded-lg border border-dark-error/40 bg-dark-error-container text-dark-on-error-container px-gutter-md py-gutter-sm font-body text-body-md"></div>
+<input type="hidden" asp-for="Id" />
+
+<div class="flex flex-col gap-gutter-md">
+    <label class="flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-lg text-dark-on-surface">الاسم بالعربية</span>
+        <input asp-for="NameAr" maxlength="60" class="w-full rounded-lg border border-dark-outline-variant bg-dark-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-dark-on-surface focus:border-dark-primary focus:ring-2 focus:ring-dark-primary/25 focus:outline-none" />
+        <span asp-validation-for="NameAr" class="font-body text-label-sm text-dark-error"></span>
+    </label>
+
+    <label class="flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-lg text-dark-on-surface">الاسم بالإنجليزية (اختياري)</span>
+        <input asp-for="NameEn" dir="ltr" maxlength="60" class="w-full rounded-lg border border-dark-outline-variant bg-dark-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-sm text-dark-on-surface focus:border-dark-primary focus:ring-2 focus:ring-dark-primary/25 focus:outline-none" />
+        <span asp-validation-for="NameEn" class="font-body text-label-sm text-dark-error"></span>
+    </label>
+
+    <label class="flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-lg text-dark-on-surface">ترتيب العرض</span>
+        <input asp-for="DisplayOrder" type="number" min="0" max="999" class="w-full rounded-lg border border-dark-outline-variant bg-dark-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-dark-on-surface tabular-nums focus:border-dark-primary focus:ring-2 focus:ring-dark-primary/25 focus:outline-none" />
+        <span asp-validation-for="DisplayOrder" class="font-body text-label-sm text-dark-error"></span>
+    </label>
+
+    <label class="flex items-center gap-gutter-sm cursor-pointer">
+        <input asp-for="IsActive" class="rounded border-dark-outline-variant bg-dark-surface-container-lowest text-dark-primary focus:ring-dark-primary" />
+        <span class="font-body text-body-md text-dark-on-surface">فئة نشطة (تظهر في نماذج الإبلاغ)</span>
+    </label>
+</div>

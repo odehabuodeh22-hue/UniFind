@@ -1,0 +1,11 @@
+bin/
+obj/
+.vs/
+*.user
+node_modules/
+TestResults/
+.env
+log.txt
+UniFind/.keys/
+UniFind/wwwroot/upload/*
+UniFind/tests/load/*sessions*.txt

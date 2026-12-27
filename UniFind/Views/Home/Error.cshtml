@@ -1,0 +1,33 @@
+@model int?
+@{
+    var code = Model ?? 500;
+    var (icon, title, message) = code switch
+    {
+        403 => ("lock", "لا تملك صلاحية", "هذه الصفحة متاحة لمالك البلاغ أو المشرف فقط."),
+        404 => ("search_off", "الصفحة غير موجودة", "الرابط غير صحيح أو أن المحتوى حُذف."),
+        429 => ("hourglass_top", "طلبات كثيرة جداً", "انتظر دقيقة ثم حاول مرة أخرى."),
+        _ => ("error", "حدث خطأ غير متوقع", "لم نتمكن من إكمال طلبك. حاول مرة أخرى.")
+    };
+    ViewData["Title"] = "خطأ " + code;
+    ViewData["Auth"] = true;
+    ViewData["HidePageHead"] = true;
+}
+
+<section class="anim-enter auth-card mx-auto bg-dark-surface-container border border-dark-outline-variant rounded-2xl p-gutter-xl text-center flex flex-col items-center gap-gutter-md shadow-2xl">
+    <span class="w-16 h-16 rounded-full bg-dark-error-container text-dark-on-error-container flex items-center justify-center" aria-hidden="true">
+        <span class="material-symbols-outlined text-headline-md">@icon</span>
+    </span>
+    <p class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums" dir="ltr">HTTP @code</p>
+    <h1 class="font-headline text-headline-lg text-dark-on-surface">@title</h1>
+    <p class="font-body text-body-lg text-dark-on-surface-variant">@message</p>
+    <div class="flex flex-wrap items-center justify-center gap-gutter-sm pt-gutter-xs">
+        <a href="~/Home/Index" class="tactile-btn inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-lg bg-dark-primary text-dark-on-primary font-label text-label-lg shadow-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">home</span>
+            <span>العودة إلى الرئيسية</span>
+        </a>
+        <button type="button" onclick="history.back()" class="tactile-btn inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-lg border border-dark-outline-variant text-dark-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+            <span>رجوع</span>
+        </button>
+    </div>
+</section>

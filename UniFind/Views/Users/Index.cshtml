@@ -1,0 +1,22 @@
+@model List<UserRowVm>
+@{
+    ViewData["Title"] = "المستخدمون";
+    ViewData["Subtitle"] = "إدارة حسابات الطلبة والمشرفين";
+}
+
+<div class="flex flex-col gap-gutter-lg">
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+  <div class="lg:col-span-8 bg-dark-surface-container border border-dark-outline-variant/80 rounded-xl shadow-lg overflow-x-auto"><table class="w-full"><thead><tr><th class="p-gutter-sm text-start font-label text-label-lg text-dark-on-surface-variant"></th><th class="p-gutter-sm text-start font-label text-label-lg text-dark-on-surface-variant">الاسم</th><th class="p-gutter-sm text-start font-label text-label-lg text-dark-on-surface-variant">البريد الجامعي</th><th class="p-gutter-sm text-start font-label text-label-lg text-dark-on-surface-variant">الكلية</th><th class="p-gutter-sm text-start font-label text-label-lg text-dark-on-surface-variant">الدور</th><th class="p-gutter-sm text-start font-label text-label-lg text-dark-on-surface-variant">البلاغات</th><th class="p-gutter-sm text-start font-label text-label-lg text-dark-on-surface-variant">إجراءات</th></tr></thead><tbody>
+@foreach (var u in Model)
+{
+<tr class="border-t border-dark-outline-variant/60"><td class="p-gutter-sm font-body text-body-md text-dark-on-surface-variant">@if (!string.IsNullOrEmpty(u.ImagePath)) { <img src="@u.ImagePath" alt="@u.FullName" class="w-10 h-10 rounded-full object-cover"> } else { <span class="w-10 h-10 rounded-full bg-dark-primary text-dark-on-primary flex items-center justify-center">@u.FullName.Substring(0, 1)</span> }</td>
+<td class="p-gutter-sm font-body text-body-md text-dark-on-surface-variant">@u.FullName</td><td class="p-gutter-sm font-body text-body-md text-dark-on-surface-variant"><span class="font-mono" dir="ltr">@u.UniversityEmail</span></td><td class="p-gutter-sm font-body text-body-md text-dark-on-surface-variant">@u.CollegeName</td><td class="p-gutter-sm font-body text-body-md text-dark-on-surface-variant">@u.Role</td><td class="p-gutter-sm font-body text-body-md text-dark-on-surface-variant">@u.ReportsCount</td><td class="p-gutter-sm whitespace-nowrap"><a asp-action="Edit" asp-route-id="@u.Id" title="تعديل" class="text-dark-primary material-symbols-outlined text-title-md">edit</a> <a asp-action="Delete" asp-route-id="@u.Id" title="حذف" class="material-symbols-outlined text-title-md" style="color:#ef4444">delete</a></td></tr>
+}
+  </tbody></table></div>
+  <aside class="lg:col-span-4 bg-dark-surface-container border border-dark-outline-variant/80 rounded-xl shadow-lg p-gutter-md flex flex-col gap-gutter-xs">
+    <h2 class="font-title text-title-md text-dark-on-surface">فئات الأغراض المعتمدة</h2>
+    <a asp-controller="Categories" asp-action="Create" class="tactile-btn text-center px-gutter-md py-gutter-xs rounded-lg bg-dark-primary text-dark-on-primary font-label">إضافة</a>
+    @foreach (var c in (List<CategoryRowVm>)ViewBag.Categories) { <a asp-controller="Categories" asp-action="Edit" asp-route-id="@c.Id" class="flex justify-between p-gutter-sm rounded-lg border border-dark-outline-variant text-dark-on-surface"><span>@c.NameAr</span><span class="font-mono">@c.ReportsCount</span></a> }
+  </aside>
+  </div>
+</div>

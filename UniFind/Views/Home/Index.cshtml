@@ -1,0 +1,202 @@
+@model HomeIndexViewModel
+@{
+    ViewData["Title"] = "أحدث البلاغات";
+    ViewData["HidePageHead"] = true;
+    var nameParts = (User.Identity?.Name ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
+    var firstName = nameParts.Length > 1 && nameParts[0].TrimEnd('.').Length <= 2 ? nameParts[1] : (nameParts.FirstOrDefault() ?? "");
+}
+
+<section class="relative overflow-hidden bg-gradient-to-br from-dark-surface-container via-dark-surface-container-low to-dark-surface-container-high rounded-2xl p-gutter-lg lg:p-gutter-xl shadow-xl border border-dark-outline-variant/80 flex flex-col gap-gutter-lg anim-enter">
+    <div class="absolute -top-24 -left-24 w-80 h-80 rounded-full bg-dark-primary/20 blur-3xl pointer-events-none float-slow" aria-hidden="true"></div>
+    <div class="absolute -bottom-24 right-1/4 w-72 h-72 rounded-full bg-dark-secondary/15 blur-3xl pointer-events-none" aria-hidden="true"></div>
+
+    <div class="relative z-10 flex flex-col gap-gutter-sm max-w-2xl">
+        <div class="inline-flex items-center gap-gutter-xs self-start px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container-lowest border border-dark-primary/40">
+            <span class="w-2 h-2 rounded-full bg-dark-secondary animate-pulse" aria-hidden="true"></span>
+            <span class="font-label text-label-sm text-dark-primary">جامعة الزرقاء · نظام التطابق الذكي نشط</span>
+        </div>
+        <h1 class="font-headline text-headline-lg text-dark-on-surface">أهلاً @firstName، شو بدك تعمل اليوم؟</h1>
+        <p class="font-body text-body-md text-dark-on-surface-variant">أبلغ عن غرض خلال ٣٠ ثانية أو تابع التطابقات الذكية ومحادثات التسليم الآمن داخل الحرم.</p>
+    </div>
+
+    <div class="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-gutter-md items-stretch">
+        <a href="@Url.Action("Create", "Items", new { type = ReportType.Found })" class="tactile-card spotlight-card group text-start bg-dark-surface-container-high/70 hover:bg-dark-surface-container-highest backdrop-blur-md border border-dark-outline-variant/80 rounded-xl p-gutter-md flex items-center justify-between gap-gutter-md h-full">
+            <div class="flex items-center gap-gutter-md">
+                <div class="w-11 h-11 rounded-lg bg-dark-secondary/20 text-dark-secondary border border-dark-secondary/30 flex items-center justify-center shrink-0 group-hover:scale-110 group-hover:-rotate-6 transition-transform duration-state-change">
+                    <span class="material-symbols-outlined text-title-lg" aria-hidden="true">volunteer_activism</span>
+                </div>
+                <div class="flex flex-col gap-0.5">
+                    <h2 class="font-title text-title-md text-dark-on-surface">وجدت غرضاً</h2>
+                    <p class="font-body text-body-md text-dark-on-surface-variant">أبلغ وساعد غيرك</p>
+                </div>
+            </div>
+            <span class="material-symbols-outlined text-dark-on-surface-variant text-title-md group-hover:-translate-x-1.5 group-hover:text-dark-secondary" aria-hidden="true">chevron_left</span>
+        </a>
+
+        <a href="@Url.Action("Create", "Items", new { type = ReportType.Lost })" class="tactile-card spotlight-card group text-start bg-dark-surface-container-high/70 hover:bg-dark-surface-container-highest backdrop-blur-md border border-dark-outline-variant/80 rounded-xl p-gutter-md flex items-center justify-between gap-gutter-md h-full">
+            <div class="flex items-center gap-gutter-md">
+                <div class="w-11 h-11 rounded-lg bg-dark-error/20 text-dark-error border border-dark-error/30 flex items-center justify-center shrink-0 group-hover:scale-110 group-hover:-rotate-6 transition-transform duration-state-change">
+                    <span class="material-symbols-outlined text-title-lg" aria-hidden="true">search</span>
+                </div>
+                <div class="flex flex-col gap-0.5">
+                    <h2 class="font-title text-title-md text-dark-on-surface">فقدت غرضاً</h2>
+                    <p class="font-body text-body-md text-dark-on-surface-variant">خلّ الرادار يدور</p>
+                </div>
+            </div>
+            <span class="material-symbols-outlined text-dark-on-surface-variant text-title-md group-hover:-translate-x-1.5 group-hover:text-dark-error" aria-hidden="true">chevron_left</span>
+        </a>
+
+        <a href="@Url.Action("Index", "Chat")" class="tactile-card spotlight-card group text-start bg-dark-surface-container-high/70 hover:bg-dark-surface-container-highest backdrop-blur-md border border-dark-outline-variant/80 rounded-xl p-gutter-md flex items-center justify-between gap-gutter-md h-full">
+            <div class="flex items-center gap-gutter-md">
+                <div class="w-11 h-11 rounded-lg bg-dark-primary/20 text-dark-primary border border-dark-primary/30 flex items-center justify-center shrink-0 group-hover:scale-110 group-hover:-rotate-6 transition-transform duration-state-change">
+                    <span class="material-symbols-outlined text-title-lg" aria-hidden="true">chat</span>
+                </div>
+                <div class="flex flex-col gap-0.5">
+                    <h2 class="font-title text-title-md text-dark-on-surface">محادثاتي</h2>
+                    <p class="font-body text-body-md text-dark-on-surface-variant">اتفق على اللقاء</p>
+                </div>
+            </div>
+            <span class="material-symbols-outlined text-dark-on-surface-variant text-title-md group-hover:-translate-x-1.5 group-hover:text-dark-primary" aria-hidden="true">chevron_left</span>
+        </a>
+    </div>
+</section>
+
+@if (Model.TopMatchAlert is { } top)
+{
+    <a href="@Url.Action("Verify", "Matches", new { id = top.MatchId })" class="tactile-card spotlight-card group anim-enter bg-dark-surface-container border border-success/50 rounded-2xl p-gutter-md flex flex-wrap items-center justify-between gap-gutter-md shadow-md">
+        <div class="flex items-center gap-gutter-md">
+            <div class="relative w-12 h-12 flex items-center justify-center shrink-0">
+                <span class="radar-ring absolute inset-0 rounded-full bg-success/35" aria-hidden="true"></span>
+                <div class="relative w-11 h-11 rounded-full bg-success text-on-success flex items-center justify-center shadow-md">
+                    <span class="material-symbols-outlined radar-sweep" aria-hidden="true">radar</span>
+                </div>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center gap-gutter-sm flex-wrap">
+                    <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-success text-on-success font-label text-label-sm tabular-nums shadow-sm" dir="ltr">تطابق @top.Score%</span>
+                    <span class="font-body text-body-md text-dark-on-surface-variant">@ArabicFormat.TimeAgo(top.CreatedAt)</span>
+                </div>
+                <div class="font-title text-title-md text-dark-on-surface">أبشر، لقينا غرضاً يشبه بلاغك! — @top.Title</div>
+                <div class="font-body text-body-md text-dark-on-surface-variant">@top.LocationName • اضغط للتحقق السري وفتح المحادثة</div>
+            </div>
+        </div>
+        <span class="tactile-btn btn-shimmer inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-success text-on-success font-label text-label-lg shrink-0 shadow-sm">
+            <span>تحقق الآن</span>
+            <span class="material-symbols-outlined text-title-md group-hover:-translate-x-1.5" aria-hidden="true">arrow_back</span>
+        </span>
+    </a>
+}
+
+<section class="anim-enter spotlight-card bg-dark-surface-container/80 backdrop-blur-md border border-dark-outline-variant/80 rounded-2xl p-gutter-md flex flex-col gap-gutter-md shadow-xl">
+    <form method="get" asp-action="Index" asp-controller="Home" class="flex flex-col sm:flex-row gap-gutter-sm">
+        @if (Model.ActiveTab is { } tab) { <input type="hidden" name="tab" value="@tab" /> }
+        @if (Model.SelectedBuildingId is { } bid) { <input type="hidden" name="buildingId" value="@bid" /> }
+        <div class="relative flex-1 flex items-center">
+            <span class="material-symbols-outlined absolute right-3 text-dark-on-surface-variant pointer-events-none" aria-hidden="true">search</span>
+            <input name="q" value="@Model.SearchQuery" type="search" placeholder="ابحث: سماعات، هوية جامعية، مفاتيح، كلية الهندسة..." class="w-full rounded-lg border border-dark-outline-variant bg-dark-surface-container-lowest/90 pr-10 pl-gutter-md py-gutter-sm font-body text-body-md text-dark-on-surface placeholder:text-dark-on-surface-variant focus:border-dark-primary focus:ring-2 focus:ring-dark-primary/25 focus:outline-none" />
+        </div>
+        <button type="submit" class="tactile-btn btn-shimmer inline-flex items-center justify-center gap-gutter-sm bg-dark-primary text-dark-on-primary hover:bg-dark-primary-container font-label text-label-lg px-gutter-lg py-gutter-sm rounded-lg shadow-lg shadow-dark-primary/20">
+            <span>بحث</span>
+        </button>
+    </form>
+
+    <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="inline-flex p-gutter-xs rounded-lg bg-dark-surface-container-lowest border border-dark-outline-variant/80 gap-gutter-xs" role="tablist" aria-label="تصفية النوع">
+            <a href="@Url.Action("Index", "Home", new { q = Model.SearchQuery, buildingId = Model.SelectedBuildingId })" class="tactile-btn px-gutter-md py-gutter-xs rounded border font-label text-label-lg tabular-nums @(Model.ActiveTab is null ? "bg-dark-primary/20 text-dark-primary border-dark-primary/30 shadow-sm" : "text-dark-on-surface-variant border-transparent hover:text-dark-on-surface hover:bg-dark-surface-container-high")">الكل (@Model.CountAll)</a>
+            <a href="@Url.Action("Index", "Home", new { tab = ReportType.Lost, q = Model.SearchQuery, buildingId = Model.SelectedBuildingId })" class="tactile-btn px-gutter-md py-gutter-xs rounded border font-label text-label-lg tabular-nums @(Model.ActiveTab == ReportType.Lost ? "bg-dark-primary/20 text-dark-primary border-dark-primary/30 shadow-sm" : "text-dark-on-surface-variant border-transparent hover:text-dark-on-surface hover:bg-dark-surface-container-high")">مفقود (@Model.CountLost)</a>
+            <a href="@Url.Action("Index", "Home", new { tab = ReportType.Found, q = Model.SearchQuery, buildingId = Model.SelectedBuildingId })" class="tactile-btn px-gutter-md py-gutter-xs rounded border font-label text-label-lg tabular-nums @(Model.ActiveTab == ReportType.Found ? "bg-dark-primary/20 text-dark-primary border-dark-primary/30 shadow-sm" : "text-dark-on-surface-variant border-transparent hover:text-dark-on-surface hover:bg-dark-surface-container-high")">موجود (@Model.CountFound)</a>
+        </div>
+        <span class="font-body text-body-md text-dark-on-surface-variant tabular-nums">عرض @Model.Items.Items.Count من @Model.Items.TotalCount بلاغ</span>
+    </div>
+
+    <div class="flex items-center gap-gutter-sm overflow-x-auto pb-gutter-xs">
+        <a href="@Url.Action("Index", "Home", new { tab = Model.ActiveTab, q = Model.SearchQuery })" class="tactile-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full border font-label text-label-sm shrink-0 @(Model.SelectedBuildingId is null ? "bg-dark-primary text-dark-on-primary border-dark-primary shadow-md shadow-dark-primary/20" : "bg-dark-surface-container-low border-dark-outline-variant text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-dark-on-surface")">
+            <span class="material-symbols-outlined text-label-lg" aria-hidden="true">apartment</span>
+            <span>كل الأماكن</span>
+        </a>
+        @foreach (var b in Model.Buildings)
+        {
+            <a href="@Url.Action("Index", "Home", new { tab = Model.ActiveTab, q = Model.SearchQuery, buildingId = b.Id })" class="tactile-btn inline-flex items-center px-gutter-md py-gutter-xs rounded-full border font-label text-label-sm shrink-0 @(Model.SelectedBuildingId == b.Id ? "bg-dark-primary text-dark-on-primary border-dark-primary shadow-md shadow-dark-primary/20" : "bg-dark-surface-container-low border-dark-outline-variant text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-dark-on-surface")">@b.Name</a>
+        }
+    </div>
+</section>
+
+<section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
+    @if (Model.Items.Items.Count == 0)
+    {
+        <div class="col-span-full flex flex-col items-center gap-gutter-sm rounded-2xl border border-dark-outline-variant/80 bg-dark-surface-container p-gutter-xl text-center">
+            <span class="material-symbols-outlined text-headline-lg text-dark-primary" aria-hidden="true">search_off</span>
+            <p class="font-title text-title-lg text-dark-on-surface">ما لقينا بلاغات مطابقة لبحثك</p>
+            <p class="font-body text-body-md text-dark-on-surface-variant">جرّب كلمة بحث أخرى أو أزل التصفية.</p>
+            <a href="@Url.Action("Index", "Home")" class="tactile-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-lg bg-dark-primary text-dark-on-primary font-label text-label-lg">عرض كل البلاغات</a>
+        </div>
+    }
+    @foreach (var it in Model.Items.Items)
+    {
+        <article class="tactile-card spotlight-card anim-enter group bg-dark-surface-container border border-dark-outline-variant/80 rounded-2xl overflow-hidden flex flex-col shadow-lg h-full">
+            <div class="h-44 bg-dark-surface-container-lowest relative overflow-hidden">
+                @if (!string.IsNullOrEmpty(it.ImagePath))
+                {
+                    <img src="@it.ImagePath" alt="@it.Title" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                }
+                else
+                {
+                    <div class="w-full h-full flex items-center justify-center text-dark-on-surface-variant/60" aria-hidden="true">
+                        <span class="material-symbols-outlined text-display-lg">@(it.Type == ReportType.Lost ? "search" : "inventory_2")</span>
+                    </div>
+                }
+                <div class="absolute inset-0 bg-gradient-to-t from-dark-surface-container via-transparent to-transparent opacity-60 pointer-events-none"></div>
+                <span class="absolute top-3 right-3 inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-dark-secondary-container text-dark-on-secondary-container border border-dark-secondary/30 font-label text-label-sm shadow-md">
+                    <span class="material-symbols-outlined text-label-sm" aria-hidden="true">verified</span>
+                    <span>@(it.Type == ReportType.Lost ? "مفقود" : it.IsProtected ? "موجود • محمي بسؤال" : "موجود")</span>
+                </span>
+            </div>
+            <div class="p-gutter-md flex flex-col gap-gutter-sm flex-1 relative z-10">
+                <div class="flex items-start justify-between gap-gutter-sm">
+                    <h3 class="font-title text-title-md text-dark-on-surface group-hover:text-dark-primary transition-colors">@it.Title</h3>
+                    <span class="font-mono text-mono-sm text-dark-on-surface-variant shrink-0 tabular-nums" dir="ltr">#@it.ReferenceCode</span>
+                </div>
+                <div class="flex items-center gap-gutter-xs text-dark-on-surface-variant">
+                    <span class="material-symbols-outlined text-title-md text-dark-secondary" aria-hidden="true">location_on</span>
+                    <p class="font-body text-body-md text-dark-on-surface-variant">@it.LocationName • @ArabicFormat.TimeAgo(it.CreatedAt)</p>
+                </div>
+                <footer class="mt-auto pt-gutter-sm border-t border-dark-outline-variant/40 flex items-center justify-between gap-gutter-sm">
+                    <a href="@Url.Action("Details", "Items", new { id = it.Id })" class="tactile-btn inline-flex items-center justify-center px-gutter-md py-gutter-xs rounded-lg border border-dark-outline-variant text-dark-on-surface font-label text-label-lg hover:bg-dark-surface-container-high">التفاصيل</a>
+                    <a href="@(it.IsMine ? Url.Action("Details", "Items", new { id = it.Id }) : it.Type == ReportType.Lost ? Url.Action("Create", "Items", new { type = ReportType.Found }) : Url.Action("Claim", "Matches", new { id = it.Id }))" class="tactile-btn btn-shimmer inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-lg bg-dark-primary text-dark-on-primary font-label text-label-lg hover:bg-dark-primary-container shadow-md shadow-dark-primary/20">
+                        <span class="material-symbols-outlined text-title-md" aria-hidden="true">pan_tool_alt</span>
+                        <span>@(it.IsMine ? "بلاغك" : it.Type == ReportType.Lost ? "وجدتها؟" : "مطالبة")</span>
+                    </a>
+                </footer>
+            </div>
+        </article>
+    }
+</section>
+
+@if (Model.Items.TotalPages > 1)
+{
+    <nav class="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-sm" aria-label="التنقل بين الصفحات">
+        @if (Model.Items.Page > 1)
+        {
+            <a href="@Url.Action("Index", "Home", new { q = Model.SearchQuery, tab = Model.ActiveTab, buildingId = Model.SelectedBuildingId, page = Model.Items.Page - 1 })" class="tactile-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-lg border border-dark-outline-variant bg-dark-surface-container text-dark-on-surface font-label text-label-lg hover:border-dark-primary">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_right</span>
+                <span>السابق</span>
+            </a>
+        }
+        else
+        {
+            <span></span>
+        }
+        <span class="font-body text-body-md text-dark-on-surface-variant tabular-nums">صفحة @Model.Items.Page من @Model.Items.TotalPages</span>
+        @if (Model.Items.HasNext)
+        {
+            <a href="@Url.Action("Index", "Home", new { q = Model.SearchQuery, tab = Model.ActiveTab, buildingId = Model.SelectedBuildingId, page = Model.Items.Page + 1 })" class="tactile-btn btn-shimmer inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-lg bg-dark-primary text-dark-on-primary font-label text-label-lg hover:bg-dark-primary-container shadow-md shadow-dark-primary/20">
+                <span>عرض المزيد</span>
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_left</span>
+            </a>
+        }
+        else
+        {
+            <span></span>
+        }
+    </nav>
+}

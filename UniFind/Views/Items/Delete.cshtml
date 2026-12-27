@@ -1,0 +1,37 @@
+@model ItemRowVm
+@{
+    ViewData["Title"] = "حذف البلاغ";
+    ViewData["Subtitle"] = "لا يمكن التراجع عن هذا الإجراء.";
+}
+
+<section class="auth-card mx-auto bg-dark-surface-container border border-dark-error/40 rounded-2xl p-gutter-lg shadow-xl flex flex-col gap-gutter-md">
+    <div class="flex items-start gap-gutter-sm">
+        <span class="w-10 h-10 rounded-lg bg-dark-error-container text-dark-on-error-container flex items-center justify-center shrink-0" aria-hidden="true">
+            <span class="material-symbols-outlined text-title-md">warning</span>
+        </span>
+        <div>
+            <h2 class="font-title text-title-lg text-dark-on-surface">هل أنت متأكد من حذف هذا البلاغ؟</h2>
+            <p class="font-body text-body-md text-dark-on-surface-variant">سيُحذف البلاغ مع التطابقات والمحادثات المرتبطة به نهائياً.</p>
+        </div>
+    </div>
+
+    <dl class="grid grid-cols-2 gap-gutter-sm font-body text-body-md">
+        <dt class="text-dark-on-surface-variant">الرمز</dt>
+        <dd class="font-mono text-mono-sm text-dark-on-surface" dir="ltr">#@Model.ReferenceCode</dd>
+        <dt class="text-dark-on-surface-variant">الغرض</dt>
+        <dd class="text-dark-on-surface">@Model.Title</dd>
+        <dt class="text-dark-on-surface-variant">النوع</dt>
+        <dd class="text-dark-on-surface">@Labels.Type(Model.Type)</dd>
+        <dt class="text-dark-on-surface-variant">الموقع</dt>
+        <dd class="text-dark-on-surface">@Model.LocationName</dd>
+    </dl>
+
+    <form asp-action="Delete" method="post" class="flex flex-wrap items-center gap-gutter-sm pt-gutter-sm border-t border-dark-outline-variant/60">
+        <input type="hidden" name="id" value="@Model.Id" />
+        <button type="submit" class="tactile-btn inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-lg bg-dark-error text-dark-on-error font-label text-label-lg shadow-md">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span>
+            <span>نعم، احذف</span>
+        </button>
+        <a asp-action="Index" class="tactile-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-lg border border-dark-outline-variant text-dark-on-surface font-label text-label-lg hover:border-dark-primary">لا، رجوع</a>
+    </form>
+</section>

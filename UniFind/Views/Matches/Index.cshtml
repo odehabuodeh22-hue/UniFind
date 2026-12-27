@@ -1,0 +1,72 @@
+@model MatchesIndexViewModel
+@{
+    ViewData["Title"] = "المطابقات الذكية";
+    ViewData["Subtitle"] = "الرادار يقارن بلاغات المفقودات والموجودات ليساعدك على استعادة غرضك بأمان.";
+}
+
+@section PageActions {
+    <a asp-controller="Items" asp-action="Create" class="tactile-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-lg border border-dark-outline-variant text-dark-on-surface font-label text-label-lg hover:border-dark-primary">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_circle</span>
+        <span>إبلاغ جديد</span>
+    </a>
+}
+
+@if (Model.Items.Count == 0)
+{
+    <section class="rounded-2xl border border-dark-outline-variant/80 bg-dark-surface-container p-gutter-xl flex flex-col items-center text-center gap-gutter-md shadow-lg">
+        <div class="relative w-20 h-20 flex items-center justify-center" aria-hidden="true">
+            <span class="radar-ring absolute inset-0 rounded-full bg-dark-primary/25"></span>
+            <span class="w-14 h-14 rounded-full bg-dark-primary/15 border border-dark-primary/30 text-dark-primary flex items-center justify-center">
+                <span class="material-symbols-outlined text-headline-md radar-sweep">radar</span>
+            </span>
+        </div>
+        <h2 class="font-title text-title-lg text-dark-on-surface">الرادار شغّال، ولسا ما في تطابق</h2>
+        <p class="font-body text-body-md text-dark-on-surface-variant max-w-prose">أول ما نلاقي غرضاً يشبه بلاغك رح يظهر هون مع نسبة التطابق وأسباب الترشيح.</p>
+        <a asp-controller="Items" asp-action="Create" class="tactile-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-lg bg-dark-primary text-dark-on-primary font-label text-label-lg shadow-md">إبلاغ جديد</a>
+    </section>
+}
+else
+{
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
+        @foreach (var m in Model.Items)
+        {
+            <article class="tactile-card spotlight-card anim-enter bg-dark-surface-container border border-dark-outline-variant/80 rounded-2xl shadow-lg p-gutter-lg flex flex-col gap-gutter-sm">
+                <div class="flex items-start justify-between gap-gutter-sm">
+                    <div class="flex items-center gap-gutter-sm">
+                        <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-1 rounded-full bg-success text-on-success font-label text-label-sm tabular-nums shadow-sm" dir="ltr">
+                            <span class="material-symbols-outlined text-label-sm" aria-hidden="true">insights</span>
+                            <span>@m.Score%</span>
+                        </span>
+                        <small class="font-body text-body-md text-dark-on-surface-variant">@ArabicFormat.TimeAgo(m.CreatedAt)</small>
+                    </div>
+                    <span class="font-mono text-mono-sm text-dark-on-surface-variant" dir="ltr">#@m.ReferenceCode</span>
+                </div>
+                <h2 class="font-title text-title-md text-dark-on-surface">@m.Title</h2>
+                <p class="flex items-center gap-gutter-xs font-body text-body-md text-dark-on-surface-variant">
+                    <span class="material-symbols-outlined text-title-md text-dark-secondary" aria-hidden="true">location_on</span>
+                    <span>@m.LocationName</span>
+                </p>
+                <div class="mt-auto pt-gutter-sm border-t border-dark-outline-variant/50">
+                    @if (m.ThreadId is { } tid)
+                    {
+                        <a asp-controller="Chat" asp-action="Thread" asp-route-id="@tid" class="tactile-btn w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-lg bg-dark-primary text-dark-on-primary font-label text-label-lg shadow-md">
+                            <span class="material-symbols-outlined text-title-md" aria-hidden="true">chat</span>
+                            <span>متابعة المحادثة</span>
+                        </a>
+                    }
+                    else if (m.IsOwner)
+                    {
+                        <a asp-action="Verify" asp-route-id="@m.MatchId" class="tactile-btn w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-lg bg-dark-primary text-dark-on-primary font-label text-label-lg shadow-md">
+                            <span class="material-symbols-outlined text-title-md" aria-hidden="true">lock_open</span>
+                            <span>تحقق وافتح المحادثة</span>
+                        </a>
+                    }
+                    else
+                    {
+                        <p class="text-center font-body text-body-md text-dark-on-surface-variant">بانتظار أن يتحقق صاحب الغرض من ملكيته</p>
+                    }
+                </div>
+            </article>
+        }
+    </section>
+}

@@ -1,0 +1,74 @@
+@model AdminDashboardViewModel
+@{
+    ViewData["Title"] = "لوحة التحكم";
+    ViewData["Subtitle"] = "مؤشرات استرجاع المفقودات والنقاط الساخنة في جامعة الزرقاء — مرحباً " + Model.AdminName;
+}
+
+<div class="flex flex-col gap-gutter-lg">
+@section PageActions {
+  <a asp-controller="Items" asp-action="Index" class="tactile-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-lg border border-dark-outline-variant bg-dark-surface-container text-dark-on-surface hover:border-dark-primary/50 font-label text-label-lg shadow-sm"><span class="material-symbols-outlined text-title-md text-dark-primary">list_alt</span><span>كل البلاغات</span></a>
+  <a asp-controller="Users" asp-action="Index" class="tactile-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-lg border border-dark-outline-variant bg-dark-surface-container text-dark-on-surface hover:border-dark-primary/50 font-label text-label-lg shadow-sm"><span class="material-symbols-outlined text-title-md text-dark-primary">group</span><span>المستخدمون</span></a>
+  <a asp-controller="Categories" asp-action="Index" class="tactile-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-lg border border-dark-outline-variant bg-dark-surface-container text-dark-on-surface hover:border-dark-primary/50 font-label text-label-lg shadow-sm"><span class="material-symbols-outlined text-title-md text-dark-primary">sell</span><span>الفئات</span></a>
+}
+  <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg items-stretch">
+    <article class="tactile-card spotlight-card anim-enter bg-dark-surface-container border border-dark-outline-variant/80 rounded-xl p-gutter-lg shadow-lg delay-1 flex flex-col gap-gutter-sm h-full">
+      <div class="flex items-center justify-between relative z-10"><span class="font-body text-body-md text-dark-on-surface-variant">إجمالي البلاغات</span><span class="material-symbols-outlined text-dark-primary">inventory_2</span></div>
+      <div class="font-headline text-headline-lg text-dark-on-surface tabular-nums relative z-10" dir="ltr">@Model.Metrics.TotalReports</div>
+      <span class="font-body text-body-md text-dark-on-surface-variant tabular-nums relative z-10">+@Model.Metrics.NewThisWeek هذا الأسبوع</span>
+    </article>
+    <article class="tactile-card spotlight-card anim-enter bg-dark-surface-container border border-dark-outline-variant/80 rounded-xl p-gutter-lg shadow-lg delay-2 flex flex-col gap-gutter-sm h-full">
+      <div class="flex items-center justify-between relative z-10"><span class="font-body text-body-md text-dark-on-surface-variant">نسبة الاسترجاع</span><span class="material-symbols-outlined text-success-container">verified</span></div>
+      <div class="font-headline text-headline-lg text-dark-on-surface tabular-nums relative z-10" dir="ltr">@(Model.Metrics.ReturnRatePercent)%</div>
+      <span class="font-body text-body-md text-dark-on-surface-variant tabular-nums relative z-10">@Model.Metrics.ReturnedCount غرضاً مُسترداً</span>
+    </article>
+    <article class="tactile-card spotlight-card anim-enter bg-dark-surface-container border border-dark-outline-variant/80 rounded-xl p-gutter-lg shadow-lg delay-3 flex flex-col gap-gutter-sm h-full">
+      <div class="flex items-center justify-between relative z-10"><span class="font-body text-body-md text-dark-on-surface-variant">متوسط وقت الإرجاع</span><span class="material-symbols-outlined text-dark-secondary">timer</span></div>
+      <div class="font-headline text-headline-lg text-dark-on-surface tabular-nums relative z-10" dir="ltr">@(Model.Metrics.AvgReturnHours)h</div>
+      <span class="font-body text-body-md text-dark-on-surface-variant tabular-nums relative z-10">ساعة من لحظة الإبلاغ</span>
+    </article>
+    <article class="tactile-card spotlight-card anim-enter bg-dark-surface-container border border-dark-outline-variant/80 rounded-xl p-gutter-lg shadow-lg delay-4 flex flex-col gap-gutter-sm h-full">
+      <div class="flex items-center justify-between relative z-10"><span class="font-body text-body-md text-dark-on-surface-variant">بلاغات قيد المراجعة</span><span class="material-symbols-outlined text-dark-tertiary">flag</span></div>
+      <div class="font-headline text-headline-lg text-dark-on-surface tabular-nums relative z-10" dir="ltr">@Model.Metrics.PendingReview</div>
+      <span class="font-body text-body-md text-dark-on-surface-variant tabular-nums relative z-10">تتطلب قرار المشرف</span>
+    </article>
+  </section>
+  <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+    <div class="lg:col-span-8 tactile-card spotlight-card anim-enter bg-dark-surface-container border border-dark-outline-variant/80 rounded-xl p-gutter-lg shadow-lg flex flex-col gap-gutter-md">
+      <h2 class="font-title text-title-lg text-dark-on-surface">أكثر المباني تسجيلاً للبلاغات</h2>
+      @if (Model.Hotspots.Count == 0) { <p class="font-body text-body-md text-dark-on-surface-variant">لا توجد بيانات كافية بعد.</p> }
+      @foreach (var h in Model.Hotspots)
+      {
+        <div><div class="flex justify-between font-body text-body-md text-dark-on-surface-variant"><span>@h.Name</span><span dir="ltr">@(h.Percent)%</span></div>
+          <div class="h-2 rounded-full bg-dark-surface-container-low overflow-hidden"><div class="h-full bg-dark-primary rounded-full" style="width:@(h.Percent)%"></div></div></div>
+      }
+    </div>
+    <div class="lg:col-span-4 tactile-card spotlight-card anim-enter bg-dark-surface-container border border-dark-outline-variant/80 rounded-xl p-gutter-lg shadow-lg flex flex-col gap-gutter-sm">
+      <div class="flex justify-between items-center"><h2 class="font-title text-title-lg text-dark-on-surface">الفئات النشطة</h2><a asp-controller="Categories" asp-action="Create" class="font-label text-dark-primary">+ إضافة</a></div>
+      @foreach (var c in Model.Categories) { <div class="flex justify-between font-body text-body-md text-dark-on-surface-variant"><span>@c.Name</span><span>@c.Count</span></div> }
+    </div>
+  </section>
+  <section id="moderation" class="tactile-card spotlight-card anim-enter bg-dark-surface-container border border-dark-outline-variant/80 rounded-xl p-gutter-lg shadow-lg flex flex-col gap-gutter-sm">
+    <h2 class="font-title text-title-lg text-dark-on-surface">بلاغات مُبلّغ عنها للمراجعة</h2>
+    @if (Model.FlaggedReports.Count == 0) { <p class="font-body text-body-md text-dark-on-surface-variant">لا توجد بلاغات بانتظار المراجعة. 🎉</p> }
+    @foreach (var r in Model.FlaggedReports)
+    {
+      <div class="flex flex-wrap items-center justify-between gap-gutter-sm border-t border-dark-outline-variant/60 pt-gutter-sm">
+        <span class="text-dark-on-surface"><span class="font-mono text-dark-primary" dir="ltr">#@r.ReferenceCode</span> @r.Title • @r.Reason</span>
+        <form asp-action="Resolve" method="post" class="flex flex-wrap gap-gutter-xs">
+          <input type="hidden" name="id" value="@r.Id" />
+          <button type="submit" name="decision" value="remove" class="tactile-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-lg border border-dark-outline-variant bg-dark-surface-container text-dark-on-surface hover:border-dark-primary/50 font-label text-label-lg shadow-sm" style="color:#ef4444">إزالة</button>
+          @if (r.HasImage) { <button type="submit" name="decision" value="hideimage" class="tactile-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-lg border border-dark-outline-variant bg-dark-surface-container text-dark-on-surface hover:border-dark-primary/50 font-label text-label-lg shadow-sm">إخفاء الصورة</button> }
+          <button type="submit" name="decision" value="dismiss" class="tactile-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-lg border border-dark-outline-variant bg-dark-surface-container text-dark-on-surface hover:border-dark-primary/50 font-label text-label-lg shadow-sm">تجاهل</button>
+        </form>
+      </div>
+    }
+  </section>
+  <section id="audit" class="tactile-card spotlight-card anim-enter bg-dark-surface-container border border-dark-outline-variant/80 rounded-xl p-gutter-lg shadow-lg flex flex-col gap-gutter-sm">
+    <h2 class="font-title text-title-lg text-dark-on-surface">سجل التدقيق الأمني</h2>
+    @if (Model.RecentAudit.Count == 0) { <p class="font-body text-body-md text-dark-on-surface-variant">لا توجد إجراءات مسجّلة بعد.</p> }
+    @foreach (var a in Model.RecentAudit)
+    {
+      <div class="flex flex-wrap justify-between gap-gutter-sm border-t border-dark-outline-variant/60 pt-gutter-sm font-body text-body-md text-dark-on-surface-variant"><span>@a.Action — @a.AdminName • @a.Target</span><span class="font-mono" dir="ltr">@ArabicFormat.ToLocal(a.Timestamp).ToString("yyyy-MM-dd HH:mm")</span></div>
+    }
+  </section>
+</div>

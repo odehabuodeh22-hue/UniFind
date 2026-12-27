@@ -1,0 +1,66 @@
+@model List<ChatListItemVm>
+@{
+    ViewData["Title"] = "المحادثات";
+    ViewData["Subtitle"] = "تواصل مع صاحب الغرض أو الواجد، واتفقوا على مكان وموعد التسليم.";
+}
+
+@section PageActions {
+    <a asp-controller="Matches" asp-action="Index" class="tactile-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-lg border border-dark-outline-variant text-dark-on-surface font-label text-label-lg hover:border-dark-primary">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">radar</span>
+        <span>المطابقات</span>
+    </a>
+}
+
+@if (Model.Count == 0)
+{
+    <section class="rounded-2xl border border-dark-outline-variant/80 bg-dark-surface-container p-gutter-xl flex flex-col items-center text-center gap-gutter-md shadow-lg">
+        <span class="w-16 h-16 rounded-full bg-dark-primary/15 text-dark-primary flex items-center justify-center" aria-hidden="true">
+            <span class="material-symbols-outlined text-headline-md">forum</span>
+        </span>
+        <h2 class="font-title text-title-lg text-dark-on-surface">ما في محادثات بعد</h2>
+        <p class="font-body text-body-md text-dark-on-surface-variant max-w-prose">تُفتح المحادثة تلقائياً بعد أن يجتاز صاحب الغرض التحقق السري. ابدأ بالإبلاغ، وأول ما يظهر تطابق بتحقق منه وبتفتح المحادثة.</p>
+        <div class="flex flex-wrap items-center justify-center gap-gutter-sm">
+            <a asp-controller="Items" asp-action="Create" class="tactile-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-lg bg-dark-primary text-dark-on-primary font-label text-label-lg shadow-md">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_circle</span>
+                <span>إبلاغ جديد</span>
+            </a>
+            <a asp-controller="Matches" asp-action="Index" class="tactile-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-lg border border-dark-outline-variant text-dark-on-surface font-label text-label-lg hover:border-dark-primary">شوف المطابقات</a>
+        </div>
+    </section>
+}
+else
+{
+    <section class="rounded-2xl border border-dark-outline-variant/80 bg-dark-surface-container overflow-hidden shadow-lg divide-y divide-dark-outline-variant/50">
+        @foreach (var c in Model)
+        {
+            <a asp-action="Thread" asp-route-id="@c.ThreadId" class="flex items-start gap-gutter-sm p-gutter-md transition-colors hover:bg-dark-surface-container-low @(c.Unread > 0 ? "bg-dark-primary/10" : "")">
+                <span class="relative shrink-0">
+                    @if (!string.IsNullOrEmpty(c.PeerImage))
+                    {
+                        <img src="@c.PeerImage" alt="@c.PeerName" class="w-11 h-11 rounded-full object-cover" />
+                    }
+                    else
+                    {
+                        <span class="w-11 h-11 rounded-full bg-dark-primary text-dark-on-primary flex items-center justify-center font-title text-title-md">@c.PeerName.Substring(0, 1)</span>
+                    }
+                    @if (c.IsOnline)
+                    {
+                        <span role="status" aria-label="متصل الآن" class="absolute bottom-0 left-0 w-2.5 h-2.5 rounded-full bg-success ring-2 ring-dark-surface-container"></span>
+                    }
+                </span>
+                <span class="flex-1 min-w-0 flex flex-col gap-0.5">
+                    <span class="flex items-center justify-between gap-gutter-xs">
+                        <strong class="font-title text-title-md text-dark-on-surface truncate">@c.PeerName</strong>
+                        <small class="font-body text-label-sm text-dark-on-surface-variant shrink-0">@ArabicFormat.TimeAgo(c.LastAt)</small>
+                    </span>
+                    <small class="font-body text-label-sm text-dark-secondary truncate">@c.ItemTitle @(c.IsClosed ? "• تم التسليم" : "")</small>
+                    <span class="font-body text-body-md text-dark-on-surface-variant truncate">@(c.LastMessage ?? "ابدأ المحادثة: اقترح مكان اللقاء")</span>
+                </span>
+                @if (c.Unread > 0)
+                {
+                    <span class="shrink-0 inline-flex items-center justify-center min-w-5 h-5 px-gutter-xs rounded-full bg-dark-primary text-dark-on-primary font-label text-label-sm">@c.Unread</span>
+                }
+            </a>
+        }
+    </section>
+}

@@ -1,0 +1,146 @@
+@model UserSignProfileViewModel
+@{
+    ViewData["Title"] = "حسابي";
+    ViewData["Subtitle"] = "إدارة هويتك الجامعية وتتبع مراحل استلام أغراضك.";
+    var initial = string.IsNullOrEmpty(Model.FullName) ? "؟" : Model.FullName.Substring(0, 1);
+}
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+
+    <aside class="lg:col-span-4 bg-dark-surface-container border border-dark-outline-variant rounded-2xl p-gutter-lg shadow-xl flex flex-col items-center text-center gap-gutter-md">
+        @if (!string.IsNullOrEmpty(Model.ImagePath))
+        {
+            <img src="@Model.ImagePath" alt="@Model.FullName" class="w-24 h-24 rounded-full object-cover border-2 border-dark-primary/40" />
+        }
+        else
+        {
+            <div class="w-24 h-24 rounded-full bg-gradient-to-br from-dark-primary to-dark-secondary text-dark-on-primary flex items-center justify-center font-headline text-headline-lg" aria-hidden="true">@initial</div>
+        }
+
+        <div class="flex flex-col items-center gap-1">
+            <h2 class="font-title text-title-lg text-dark-on-surface">@Model.FullName</h2>
+            <p class="font-mono text-mono-sm text-dark-primary" dir="ltr">@Model.UniversityEmail</p>
+            <div class="inline-flex items-center gap-gutter-xs px-gutter-sm py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm mt-1">
+                <span class="material-symbols-outlined text-label-sm" aria-hidden="true">verified</span>
+                <span>@Model.CollegeName</span>
+            </div>
+        </div>
+
+        <form asp-controller="UserSign" asp-action="UpdatePhoto" method="post" enctype="multipart/form-data" class="w-full flex flex-col gap-gutter-xs">
+            <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required class="w-full text-dark-on-surface-variant text-label-sm file:mr-2 file:rounded-lg file:border-0 file:bg-dark-surface-container-low file:px-3 file:py-1.5 file:text-label-sm file:text-dark-on-surface" />
+            <button type="submit" class="tactile-btn w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-lg bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface hover:border-dark-primary font-label text-label-lg">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">photo_camera</span>
+                <span>تغيير الصورة</span>
+            </button>
+            @if (!string.IsNullOrEmpty(Model.ImagePath))
+            {
+                <button type="submit" name="remove" value="true" formnovalidate class="tactile-btn w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-lg border border-dark-outline-variant text-dark-on-surface-variant hover:text-dark-error font-label text-label-lg">حذف الصورة</button>
+            }
+        </form>
+
+        <div class="w-full flex flex-col gap-gutter-xs pt-gutter-sm border-t border-dark-outline-variant/60">
+            <form asp-controller="UserSign" asp-action="ExportData" method="post">
+                <button type="submit" class="tactile-btn w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-lg bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface hover:border-dark-primary font-label text-label-lg">
+                    <span class="material-symbols-outlined text-title-md text-dark-secondary" aria-hidden="true">download</span>
+                    <span>تصدير بياناتي (JSON)</span>
+                </button>
+            </form>
+            <form asp-controller="UserSign" asp-action="Logout" method="post">
+                <button type="submit" class="tactile-btn w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-lg bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface hover:border-dark-primary font-label text-label-lg">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+                    <span>تسجيل الخروج</span>
+                </button>
+            </form>
+            <form asp-controller="UserSign" asp-action="DeleteAccount" method="post" onsubmit="return confirm('سيتم حذف حسابك وكل بياناتك نهائياً. هل أنت متأكد؟');">
+                <button type="submit" class="tactile-btn w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-lg border border-dark-error/40 text-dark-error font-label text-label-lg hover:bg-dark-error-container">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">delete_forever</span>
+                    <span>حذف الحساب نهائياً</span>
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <div class="lg:col-span-8 flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+            <h2 class="font-title text-title-lg text-dark-on-surface">بلاغاتي النشطة</h2>
+            <a asp-controller="Items" asp-action="Index" class="font-label text-label-lg text-dark-primary hover:underline">كل البلاغات</a>
+        </div>
+
+        @if (Model.ActiveReports.Count == 0)
+        {
+            <div class="bg-dark-surface-container border border-dark-outline-variant rounded-2xl p-gutter-lg shadow-lg text-center flex flex-col items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-headline-md text-dark-primary" aria-hidden="true">inventory_2</span>
+                <p class="font-body text-body-md text-dark-on-surface-variant">ما عندك بلاغات نشطة.</p>
+                <a asp-controller="Items" asp-action="Create" class="tactile-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-lg bg-dark-primary text-dark-on-primary font-label text-label-lg">بلاغ جديد</a>
+            </div>
+        }
+
+        @foreach (var r in Model.ActiveReports)
+        {
+            <article class="anim-enter bg-dark-surface-container border border-dark-outline-variant rounded-2xl p-gutter-lg shadow-lg flex flex-col gap-gutter-sm">
+                <div class="flex flex-wrap items-center justify-between gap-gutter-xs">
+                    <h3 class="font-title text-title-md text-dark-on-surface">@r.Title</h3>
+                    <span class="font-mono text-mono-sm text-dark-primary" dir="ltr">#@r.ReferenceCode</span>
+                </div>
+
+                @{
+                    var labels = new[]
+                    {
+                        "تم نشر البلاغ وتشغيل الرادار",
+                        r.MatchScore is { } sc ? $"تم العثور على تطابق بنسبة {sc}٪" : "البحث عن تطابق…",
+                        "محادثة مفتوحة — بانتظار الاستلام",
+                        "تأكيد «تم التسليم»"
+                    };
+                }
+                <ol class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-sm">
+                    @for (var step = 1; step <= 4; step++)
+                    {
+                        var done = step <= r.Stage;
+                        <li class="flex items-start gap-gutter-xs p-gutter-sm rounded-xl border bg-dark-surface-container-low @(done ? "border-dark-primary/40 text-dark-on-surface" : "border-dark-outline-variant/80 text-dark-on-surface-variant")">
+                            <span class="material-symbols-outlined text-title-md @(done ? "text-success" : "text-dark-on-surface-variant")" aria-hidden="true">@(done ? "check_circle" : "radio_button_unchecked")</span>
+                            <span class="font-body text-body-md">@labels[step - 1]</span>
+                        </li>
+                    }
+                </ol>
+
+                <div class="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs">
+                    @if (r.ThreadId is { } tid)
+                    {
+                        <a asp-controller="Chat" asp-action="Thread" asp-route-id="@tid" class="tactile-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-lg bg-dark-primary text-dark-on-primary font-label text-label-lg">
+                            <span class="material-symbols-outlined text-title-md" aria-hidden="true">chat</span>
+                            <span>متابعة المحادثة</span>
+                        </a>
+                    }
+                    else if (r.IsLost && r.MatchId is { } mid)
+                    {
+                        <a asp-controller="Matches" asp-action="Verify" asp-route-id="@mid" class="tactile-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-lg bg-dark-primary text-dark-on-primary font-label text-label-lg">
+                            <span class="material-symbols-outlined text-title-md" aria-hidden="true">lock_open</span>
+                            <span>تحقق وافتح المحادثة</span>
+                        </a>
+                    }
+                    <a asp-controller="Items" asp-action="Edit" asp-route-id="@r.ReportId" class="tactile-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-lg border border-dark-outline-variant text-dark-on-surface font-label text-label-lg hover:border-dark-primary">
+                        <span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span>
+                        <span>تعديل</span>
+                    </a>
+                </div>
+            </article>
+        }
+
+        <div class="bg-dark-surface-container border border-dark-outline-variant rounded-2xl p-gutter-lg grid grid-cols-1 md:grid-cols-2 gap-gutter-md shadow-lg">
+            <div class="p-gutter-md rounded-xl border border-dark-outline-variant/80 flex gap-gutter-sm">
+                <span class="material-symbols-outlined text-dark-primary" aria-hidden="true">notifications_active</span>
+                <div>
+                    <p class="font-title text-title-md text-dark-on-surface">تنبيهات الرادار الفورية</p>
+                    <p class="font-body text-body-md text-dark-on-surface-variant">إشعار فوري عند وجود تطابق يشبه بلاغك.</p>
+                </div>
+            </div>
+            <div class="p-gutter-md rounded-xl border border-dark-outline-variant/80 flex gap-gutter-sm">
+                <span class="material-symbols-outlined text-success" aria-hidden="true">enhanced_encryption</span>
+                <div>
+                    <p class="font-title text-title-md text-dark-on-surface">حماية الخصوصية التلقائية</p>
+                    <p class="font-body text-body-md text-dark-on-surface-variant">حذف بيانات EXIF من الصور قبل نشرها.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

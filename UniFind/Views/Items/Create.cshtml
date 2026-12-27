@@ -1,0 +1,147 @@
+@model ItemsCreateViewModel
+@{
+    ViewData["Title"] = "إنشاء بلاغ جديد";
+    ViewData["Subtitle"] = "أدخل تفاصيل الغرض بدقة لتفعيل المطابقة الذكية داخل الحرم الجامعي.";
+}
+
+@section PageActions {
+    <a asp-controller="Home" asp-action="Index" class="tactile-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-lg bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface hover:border-dark-primary font-label text-label-lg">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+        <span>إلغاء</span>
+    </a>
+}
+
+<form asp-controller="Items" asp-action="Create" method="post" enctype="multipart/form-data" id="report-form" class="anim-enter grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+    <div asp-validation-summary="ModelOnly" class="lg:col-span-12 rounded-lg border border-dark-error/40 bg-dark-error-container text-dark-on-error-container px-gutter-md py-gutter-sm font-body text-body-md"></div>
+    <input type="hidden" asp-for="Type" id="TypeField" />
+
+    <div class="lg:col-span-7 bg-dark-surface-container border border-dark-outline-variant rounded-2xl p-gutter-lg flex flex-col gap-gutter-md shadow-xl">
+        <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-lg text-dark-on-surface">نوع البلاغ</span>
+            <div class="grid grid-cols-2 gap-gutter-sm p-gutter-xs rounded-xl bg-dark-surface-container-low border border-dark-outline-variant">
+                <button type="button" data-type="Found" class="type-choice tactile-btn flex items-center justify-center gap-gutter-xs py-gutter-sm rounded-lg font-label text-label-lg">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">verified</span>
+                    <span>وجدت غرضاً</span>
+                </button>
+                <button type="button" data-type="Lost" class="type-choice tactile-btn flex items-center justify-center gap-gutter-xs py-gutter-sm rounded-lg font-label text-label-lg">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">campaign</span>
+                    <span>فقدت غرضاً</span>
+                </button>
+            </div>
+        </div>
+
+        <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-lg text-dark-on-surface">عنوان الغرض</span>
+            <input asp-for="Title" type="text" placeholder="مثال: سماعات Sony WH-1000XM5 سوداء" class="w-full rounded-lg border border-dark-outline-variant bg-dark-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-dark-on-surface placeholder:text-dark-on-surface-variant focus:border-dark-primary focus:ring-2 focus:ring-dark-primary/25 focus:outline-none" />
+            <span asp-validation-for="Title" class="font-body text-label-sm text-dark-error"></span>
+        </label>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-lg text-dark-on-surface">الفئة</span>
+                <select asp-for="CategoryId" asp-items="@(new SelectList(Model.Categories, "Id", "Name"))" class="w-full rounded-lg border border-dark-outline-variant bg-dark-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-dark-on-surface focus:border-dark-primary focus:ring-2 focus:ring-dark-primary/25 focus:outline-none">
+                    <option value="">— اختر الفئة —</option>
+                </select>
+                <span asp-validation-for="CategoryId" class="font-body text-label-sm text-dark-error"></span>
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-lg text-dark-on-surface">الموقع داخل الحرم</span>
+                <select asp-for="CampusLocationId" asp-items="@(new SelectList(Model.Locations, "Id", "Name"))" class="w-full rounded-lg border border-dark-outline-variant bg-dark-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-dark-on-surface focus:border-dark-primary focus:ring-2 focus:ring-dark-primary/25 focus:outline-none">
+                    <option value="">— اختر الموقع —</option>
+                </select>
+                <span asp-validation-for="CampusLocationId" class="font-body text-label-sm text-dark-error"></span>
+            </label>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+                <label for="Photo" class="font-label text-label-lg text-dark-on-surface">صورة الغرض (اختياري)</label>
+                <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+                    <span class="material-symbols-outlined text-label-sm" aria-hidden="true">security</span>
+                    <span>تُزال بيانات الموقع (EXIF) تلقائياً</span>
+                </span>
+            </div>
+            <label for="Photo" class="tactile-btn cursor-pointer border-2 border-dashed border-dark-outline-variant hover:border-dark-primary bg-dark-surface-container-lowest rounded-xl p-gutter-md flex flex-col items-center justify-center gap-gutter-xs text-center">
+                <img id="photo-preview" src="" alt="" hidden class="w-full max-h-56 object-contain rounded-lg" />
+                <span id="photo-empty" class="flex flex-col items-center gap-gutter-xs">
+                    <span class="material-symbols-outlined text-headline-md text-dark-primary" aria-hidden="true">cloud_upload</span>
+                    <span class="font-label text-label-lg text-dark-on-surface">اضغط لاختيار صورة</span>
+                    <span class="font-body text-body-md text-dark-on-surface-variant">JPG أو PNG أو WebP بحد أقصى 5 ميجابايت</span>
+                </span>
+                <input id="Photo" name="Photo" type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" />
+            </label>
+        </div>
+    </div>
+
+    <div class="lg:col-span-5 flex flex-col gap-gutter-lg">
+        <div id="secret-section" class="bg-dark-surface-container border border-dark-primary/30 rounded-2xl p-gutter-lg flex flex-col gap-gutter-md shadow-xl">
+            <div class="flex items-start gap-gutter-sm">
+                <div class="w-10 h-10 rounded-lg bg-dark-primary/15 text-dark-primary border border-dark-primary/30 flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">shield_lock</span>
+                </div>
+                <div class="flex flex-col gap-0.5">
+                    <div class="font-title text-title-md text-dark-on-surface">سؤال التحقق السري (للأغراض الموجودة)</div>
+                    <div class="font-body text-body-md text-dark-on-surface-variant">تُشفَّر الإجابة بتقنية Argon2id ولا تظهر لأي مستخدم.</div>
+                </div>
+            </div>
+            <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-lg text-dark-on-surface">السؤال السري</span>
+                <input asp-for="SecretQuestion" type="text" maxlength="200" placeholder="مثال: ما لون الملصق الموجود على العلبة من الخلف؟" class="w-full rounded-lg border border-dark-outline-variant bg-dark-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-dark-on-surface placeholder:text-dark-on-surface-variant focus:border-dark-primary focus:ring-2 focus:ring-dark-primary/25 focus:outline-none" />
+                <span asp-validation-for="SecretQuestion" class="font-body text-label-sm text-dark-error"></span>
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-lg text-dark-on-surface">الإجابة السرية الدقيقة</span>
+                <input asp-for="SecretAnswer" type="password" maxlength="100" autocomplete="off" placeholder="اكتب الإجابة التي يطابقها المالك الحقيقي..." class="w-full rounded-lg border border-dark-outline-variant bg-dark-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-dark-on-surface placeholder:text-dark-on-surface-variant focus:border-dark-primary focus:ring-2 focus:ring-dark-primary/25 focus:outline-none" />
+                <span asp-validation-for="SecretAnswer" class="font-body text-label-sm text-dark-error"></span>
+            </label>
+        </div>
+
+        <div class="bg-dark-surface-container border border-dark-outline-variant rounded-2xl p-gutter-lg flex flex-col gap-gutter-sm shadow-xl">
+            <button type="submit" class="tactile-btn btn-shimmer w-full inline-flex items-center justify-center gap-gutter-sm bg-dark-primary text-dark-on-primary hover:bg-dark-primary-container font-label text-label-lg px-gutter-lg py-gutter-md rounded-lg shadow-lg">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">publish</span>
+                <span>نشر البلاغ وتفعيل الرادار الذكي</span>
+            </button>
+            <p class="font-body text-label-sm text-dark-on-surface-variant text-center">سيتم فحص البلاغ وربطه آلياً بأقرب تطابق.</p>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            var field = document.getElementById('TypeField');
+            var buttons = document.querySelectorAll('.type-choice');
+            var secret = document.getElementById('secret-section');
+            var photo = document.getElementById('Photo');
+            var preview = document.getElementById('photo-preview');
+            var empty = document.getElementById('photo-empty');
+
+            function paint() {
+                var type = field.value || 'Found';
+                buttons.forEach(function (b) {
+                    var on = b.dataset.type === type;
+                    b.className = 'type-choice tactile-btn flex items-center justify-center gap-gutter-xs py-gutter-sm rounded-lg font-label text-label-lg ' + (on
+                        ? 'bg-dark-primary text-dark-on-primary shadow-md'
+                        : 'text-dark-on-surface-variant hover:text-dark-on-surface');
+                });
+                if (secret) secret.hidden = type === 'Lost';
+            }
+
+            buttons.forEach(function (b) {
+                b.addEventListener('click', function () { field.value = b.dataset.type; paint(); });
+            });
+
+            if (photo) {
+                photo.addEventListener('change', function () {
+                    var file = photo.files && photo.files[0];
+                    if (!file) { preview.hidden = true; empty.hidden = false; return; }
+                    preview.src = URL.createObjectURL(file);
+                    preview.hidden = false;
+                    empty.hidden = true;
+                });
+            }
+            paint();
+        })();
+    </script>
+}

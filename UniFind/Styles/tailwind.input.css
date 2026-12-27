@@ -1,0 +1,10 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.chat-row{@apply flex flex-col items-start gap-gutter-xs max-w-md}
+.chat-row.mine{@apply items-end self-end}
+.chat-bubble{@apply bg-dark-surface-container border border-dark-outline-variant/80 rounded-xl rounded-tr-sm px-gutter-md py-gutter-sm shadow-md font-body text-body-md text-dark-on-surface break-words}
+.mine .chat-bubble{@apply bg-dark-primary text-dark-on-primary border-0 rounded-tr-xl rounded-tl-sm}
+.chat-time{@apply font-mono text-mono-sm text-dark-on-surface-variant}
+.typing{display:none}.typing.show{display:block}

@@ -1,0 +1,145 @@
+@model WelcomeViewModel
+@{
+    ViewData["HidePageHead"] = true;
+    var firstName = (User.Identity?.Name ?? "").Split(' ')[0];
+}
+
+
+
+    <section class="anim-enter relative overflow-hidden rounded-xl border border-dark-outline-variant/80 bg-gradient-to-br from-dark-surface-container via-dark-surface-container-low to-dark-surface-container-lowest p-gutter-lg lg:p-gutter-xl shadow-2xl">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center relative z-10">
+        <div class="lg:col-span-7 flex flex-col gap-gutter-md">
+          <span data-design-text-token="label-sm" class="inline-flex items-center gap-gutter-xs self-start px-gutter-sm py-1 rounded-full bg-dark-secondary-container text-dark-on-secondary-container font-label text-label-sm shadow-sm">
+            <span class="w-2 h-2 rounded-full bg-dark-on-secondary-container animate-pulse"></span>
+            <span>المنصة الرسمية لجامعة الزرقاء</span>
+          </span>
+          <h1 data-design-text-token="display-lg" class="font-display text-[30px] leading-[38px] sm:text-[36px] sm:leading-[44px] lg:text-display-lg text-dark-on-surface text-balance">
+            كل ما يُفقد في الحرم الجامعي يعود لصاحبه بأمان
+          </h1>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-dark-on-surface-variant max-w-prose text-pretty">
+            منصة UniFind تربط بين فاقدي المقتنيات وواجدِيها في جميع كليات ومرافق جامعة الزرقاء عبر مطابقة ذكية فورية، وتحقق سري يحفظ الخصوصية، ومحادثة مباشرة داخل الحرم.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs">
+            <a href="@Url.Action("Login","UserSign")" class="tactile-btn btn-shimmer group inline-flex items-center gap-gutter-sm bg-dark-primary text-dark-on-primary hover:bg-dark-primary-container font-label text-label-lg px-gutter-lg py-gutter-sm rounded-lg shadow-lg">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_circle</span>
+              <span data-design-text-token="label-lg">أبلغ عن مفقود أو موجود</span>
+            </a>
+            <a href="#how-it-works" class="tactile-btn inline-flex items-center gap-gutter-xs bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface hover:border-dark-primary font-label text-label-lg px-gutter-lg py-gutter-sm rounded-lg">
+              <span class="material-symbols-outlined text-title-md text-dark-primary" aria-hidden="true">play_circle</span>
+              <span data-design-text-token="label-lg">شاهد كيف يعمل الرادار</span>
+            </a>
+          </div>
+
+          <div class="grid grid-cols-3 gap-gutter-md pt-gutter-md border-t border-dark-outline-variant/60">
+            <div>
+              <div data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-primary tabular-nums">@Model.TotalReports</div>
+              <div data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">بلاغاً مسجلاً</div>
+            </div>
+            <div>
+              <div data-design-text-token="headline-lg" class="font-headline text-headline-lg text-success-container tabular-nums">@Model.ReturnedCount</div>
+              <div data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">غرضاً عاد لصاحبه</div>
+            </div>
+            <div>
+              <div data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-secondary tabular-nums">@Model.UsersCount.ToString("N0")</div>
+              <div data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">طالب وموظف موثّق</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 flex items-center justify-center">
+          <div class="relative w-72 h-72 sm:w-80 sm:h-80 rounded-full bg-dark-surface-container-lowest border border-dark-primary/30 flex items-center justify-center shadow-2xl overflow-hidden">
+            <div class="absolute inset-6 rounded-full border border-dark-outline-variant/60"></div>
+            <div class="absolute inset-14 rounded-full border border-dashed border-dark-primary/35"></div>
+            <div class="absolute inset-24 rounded-full border border-dark-secondary/40"></div>
+            <div class="radar-sweep absolute inset-0 rounded-full" style="background: conic-gradient(from 0deg, rgba(52,181,250,0.28) 0deg, rgba(180,197,255,0.12) 45deg, transparent 90deg);"></div>
+            <div class="radar-ring absolute w-28 h-28 rounded-full border-2 border-dark-secondary/60"></div>
+            <div class="radar-sweep absolute w-24 h-24 rounded-full border border-dashed border-dark-primary/60 pointer-events-none"></div>
+            <div class="float-slow relative z-10 w-20 h-20 rounded-full bg-light-surface-container-lowest p-1.5 border-2 border-dark-primary/70 flex items-center justify-center shadow-[0_0_35px_rgba(52,181,250,0.35)]">
+              <img src="~/Img/logo.png" alt="شعار جامعة الزرقاء" class="w-full h-full object-contain rounded-full">
+            </div>
+            <span class="absolute top-10 left-10 z-10 px-gutter-sm py-0.5 rounded-full bg-success text-on-success font-label text-label-sm shadow-md">الرادار نشط</span>
+            <span class="absolute bottom-10 right-8 z-10 px-gutter-sm py-0.5 rounded-full bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface font-label text-label-sm shadow-md">جامعة الزرقاء</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="how-it-works" class="anim-enter anim-d1 flex flex-col gap-gutter-lg">
+      <div class="flex flex-col gap-gutter-xs">
+        <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface">كيف تعيد غرضك في 3 خطوات؟</h2>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">تجربة مصممة لتكون سريعة، آمنة، ومباشرة دون تعقيد.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+        <article class="tactile-card spotlight-card bg-dark-surface-container border border-dark-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-sm shadow-lg h-full">
+          <div class="w-11 h-11 rounded-lg bg-dark-primary/15 text-dark-primary border border-dark-primary/30 flex items-center justify-center relative z-10">
+            <span class="material-symbols-outlined" aria-hidden="true">post_add</span>
+          </div>
+          <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface relative z-10">أنشئ بلاغاً خلال 30 ثانية</h3>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant relative z-10">حدد نوع الغرض ومكانه داخل الجامعة وأضف صورة وسؤال تحقق سري لحماية الملكية.</p>
+        </article>
+
+        <article class="tactile-card spotlight-card bg-dark-surface-container border border-dark-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-sm shadow-lg h-full">
+          <div class="w-11 h-11 rounded-lg bg-dark-secondary-container text-dark-on-secondary-container flex items-center justify-center relative z-10">
+            <span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>
+          </div>
+          <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface relative z-10">مطابقة ذكية وتحقق سري</h3>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant relative z-10">يرشح الرادار البلاغات المتشابهة تلقائياً ويتأكد من هوية المالك عبر سؤال لا يعرفه سواه.</p>
+        </article>
+
+        <article class="tactile-card spotlight-card bg-dark-surface-container border border-dark-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-sm shadow-lg h-full">
+          <div class="w-11 h-11 rounded-lg bg-success text-on-success flex items-center justify-center relative z-10">
+            <span class="material-symbols-outlined" aria-hidden="true">handshake</span>
+          </div>
+          <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface relative z-10">محادثة آمنة وتسليم موثّق</h3>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant relative z-10">تفتح المحادثة الفورية فور نجاح التحقق لتنسيق الاستلام في المكتبة المركزية أو مكتب الأمن.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="colleges" class="anim-enter anim-d2 bg-dark-surface-container border border-dark-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-md shadow-lg">
+      <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+        <div>
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">تغطية شاملة لجميع مرافق جامعة الزرقاء</h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">15 كلية ومرفقاً جامعياً مربوطة بنظام تحديد المواقع الداخلي.</p>
+        </div>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-gutter-sm py-1 rounded bg-dark-surface-container-low border border-dark-outline-variant text-dark-primary tabular-nums" dir="ltr">15 موقعاً</span>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-gutter-md">
+        <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-sm rounded-lg bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface font-label text-label-sm text-center">كلية تكنولوجيا المعلومات</span>
+        <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-sm rounded-lg bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface font-label text-label-sm text-center">المكتبة المركزية</span>
+        <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-sm rounded-lg bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface font-label text-label-sm text-center">كلية الهندسة التكنولوجية</span>
+        <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-sm rounded-lg bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface font-label text-label-sm text-center">كلية الصيدلة</span>
+        <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-sm rounded-lg bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface font-label text-label-sm text-center">كلية التمريض</span>
+        <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-sm rounded-lg bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface font-label text-label-sm text-center">كلية العلوم الطبية المساندة</span>
+        <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-sm rounded-lg bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface font-label text-label-sm text-center">كلية الاقتصاد والعلوم الإدارية</span>
+        <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-sm rounded-lg bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface font-label text-label-sm text-center">كلية الآداب</span>
+        <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-sm rounded-lg bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface font-label text-label-sm text-center">كلية الحقوق</span>
+        <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-sm rounded-lg bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface font-label text-label-sm text-center">كلية الشريعة</span>
+        <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-sm rounded-lg bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface font-label text-label-sm text-center">كلية العلوم التربوية</span>
+        <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-sm rounded-lg bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface font-label text-label-sm text-center">كلية الصحافة والإعلام</span>
+        <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-sm rounded-lg bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface font-label text-label-sm text-center">كلية الفنون والتصميم</span>
+        <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-sm rounded-lg bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface font-label text-label-sm text-center">عمادة شؤون الطلبة</span>
+        <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-sm rounded-lg bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface font-label text-label-sm text-center">البوابة الرئيسية ومجمع القاعات</span>
+      </div>
+    </section>
+
+    <section id="security" class="anim-enter anim-d3 bg-dark-surface-container-low border border-dark-primary/30 rounded-xl p-gutter-lg flex flex-col lg:flex-row items-center justify-between gap-gutter-lg shadow-lg">
+      <div class="flex items-start gap-gutter-md">
+        <div class="w-12 h-12 rounded-xl bg-success text-on-success flex items-center justify-center shrink-0 shadow-md">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">verified_user</span>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface">حماية متقدمة لبيانات الطلبة وصورهم</h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">تشفير إجابات التحقق بتقنية Argon2id، وإزالة بيانات الموقع الجغرافي (EXIF) من الصور تلقائياً، والتحقق بالبريد الجامعي الرسمي فقط.</p>
+        </div>
+      </div>
+      <a href="@Url.Action("Login","UserSign")" class="tactile-btn btn-shimmer shrink-0 inline-flex items-center gap-gutter-sm bg-dark-primary text-dark-on-primary hover:bg-dark-primary-container font-label text-label-lg px-gutter-xl py-gutter-sm rounded-lg shadow-lg">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">login</span>
+        <span data-design-text-token="label-lg">الدخول بالبريد الجامعي</span>
+      </a>
+    </section>
+
+  
