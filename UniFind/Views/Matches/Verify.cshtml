@@ -4,120 +4,140 @@
     ViewData["Subtitle"] = "أجب عن سؤال التحقق لفتح محادثة التسليم الآمن.";
 }
 
+@section Styles {
+    <style>
+        .zu-verify-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+            align-items: stretch;
+        }
 
+        @@media (min-width: 1024px) {
+            .zu-verify-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+    </style>
+}
 
-    @section PageActions {
-      <span class="float-slow inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-success text-on-success font-label text-label-lg tabular-nums shadow-md" dir="ltr">
+@section PageActions {
+    <span class="float-slow inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-success text-on-success font-label text-label-lg tabular-nums shadow-sm" dir="ltr">
         <span class="relative inline-flex items-center justify-center w-5 h-5" aria-hidden="true">
-          <span class="radar-ring absolute inset-0 rounded-full bg-on-success/40"></span>
-          <span class="material-symbols-outlined text-title-md relative z-10">my_location</span>
+            <span class="radar-ring absolute inset-0 rounded-full bg-on-success/40"></span>
+            <span class="material-symbols-outlined text-title-md relative z-10">my_location</span>
         </span>
         <span>نسبة التطابق @Model.ScorePercentage%</span>
-      </span>
-    }
-    <nav aria-label="مسار التنقل" class="flex items-center gap-gutter-xs text-dark-on-surface-variant font-body text-body-md">
-      <a href="@Url.Action("Index","Matches")" class="hover:text-dark-primary">المطابقات الذكية</a>
-      <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_left</span>
-      <span class="text-dark-on-surface">التحقق السري</span>
-      <span class="font-mono text-mono-sm px-gutter-sm py-0.5 rounded bg-dark-surface-container border border-dark-outline-variant tabular-nums" dir="ltr">#@Model.ReferenceCode</span>
-    </nav>
+    </span>
+}
 
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+<nav aria-label="مسار التنقل" class="flex items-center gap-gutter-xs text-dark-on-surface-variant font-body text-body-md">
+    <a href="@Url.Action("Index", "Matches")" class="hover:text-dark-primary">المطابقات الذكية</a>
+    <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_left</span>
+    <span class="text-dark-on-surface">التحقق السري</span>
+    <span class="font-mono text-mono-sm px-gutter-sm py-0.5 rounded bg-dark-surface-container border border-dark-outline-variant tabular-nums" dir="ltr">#@Model.ReferenceCode</span>
+</nav>
 
-      <section class="tactile-card group lg:col-span-6 bg-dark-surface-container border border-dark-outline-variant rounded-xl overflow-hidden flex flex-col shadow-lg">
+<div class="zu-verify-grid">
+    <section class="tactile-card group bg-dark-surface-container border border-dark-outline-variant rounded-xl overflow-hidden flex flex-col shadow-sm">
         <div class="h-64 bg-dark-surface-container-low relative overflow-hidden">
-          @if (!string.IsNullOrEmpty(Model.MatchedItem.ImagePath)) { <img src="@Model.MatchedItem.ImagePath" alt="@Model.MatchedItem.Title" class="w-full h-full object-cover"> }
-          <span data-design-text-token="label-sm" class="absolute top-3 right-3 z-10 inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-dark-secondary-container text-dark-on-secondary-container border border-dark-secondary/40 font-label text-label-sm shadow-md">
-            <span class="material-symbols-outlined text-label-sm" aria-hidden="true">verified</span>
-            <span>موجود في @Model.MatchedItem.LocationName</span>
-          </span>
+            @if (!string.IsNullOrEmpty(Model.MatchedItem.ImagePath))
+            {
+                <img src="@Model.MatchedItem.ImagePath" alt="@Model.MatchedItem.Title" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+            }
+            <span class="absolute top-3 right-3 z-10 inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-dark-secondary-container text-dark-on-secondary-container border border-dark-secondary/40 font-label text-label-sm shadow-sm">
+                <span class="material-symbols-outlined text-label-sm" aria-hidden="true">verified</span>
+                <span>موجود في @Model.MatchedItem.LocationName</span>
+            </span>
         </div>
 
         <div class="p-gutter-lg flex-1 flex flex-col justify-between gap-gutter-md">
-          <div>
-            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">@Model.MatchedItem.Title</h2>
-            <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">وُجد في @Model.MatchedItem.LocationName</p>
-          </div>
+            <div>
+                <h2 class="font-headline text-headline-md text-dark-on-surface">@Model.MatchedItem.Title</h2>
+                <p class="font-body text-body-md text-dark-on-surface-variant">وُجد في @Model.MatchedItem.LocationName</p>
+            </div>
 
-          <div class="p-gutter-md rounded-xl bg-dark-surface-container-low border border-dark-outline-variant flex flex-col gap-gutter-sm">
-            <div class="flex items-center justify-between gap-gutter-sm">
-              <div class="flex items-center gap-gutter-xs text-dark-primary">
-                <span class="material-symbols-outlined text-title-md" aria-hidden="true">auto_awesome</span>
-                <span data-design-text-token="label-lg" class="font-label text-label-lg">لماذا اقترح النظام هذا التطابق؟</span>
-              </div>
-              <div class="relative w-11 h-11 rounded-full bg-dark-surface-container border border-dark-primary/40 flex items-center justify-center shrink-0 overflow-hidden shadow-md" aria-hidden="true" title="رادار المطابقة الذكي نشط">
-                <span class="radar-ring absolute inset-1 rounded-full border border-dark-secondary/60"></span>
-                <span class="radar-sweep absolute inset-0 rounded-full" style="background: conic-gradient(from 0deg, rgba(52,181,250,0.45) 0deg, transparent 70deg);"></span>
-                <img src="~/Img/logo.png" alt class="w-6 h-6 rounded-full bg-light-surface-container-lowest p-0.5 object-contain relative z-10 shadow-sm">
-              </div>
+            <div class="p-gutter-md rounded-xl bg-dark-surface-container-low border border-dark-outline-variant flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                    <div class="flex items-center gap-gutter-xs text-dark-primary">
+                        <span class="material-symbols-outlined text-title-md" aria-hidden="true">auto_awesome</span>
+                        <span class="font-label text-label-lg">لماذا اقترح النظام هذا التطابق؟</span>
+                    </div>
+                    <div class="relative w-11 h-11 rounded-full bg-dark-surface-container border border-dark-primary/40 flex items-center justify-center shrink-0 overflow-hidden shadow-sm" aria-hidden="true" title="رادار المطابقة الذكي نشط">
+                        <span class="radar-ring absolute inset-1 rounded-full border border-dark-secondary/60"></span>
+                        <span class="radar-sweep absolute inset-0 rounded-full" style="background: conic-gradient(from 0deg, rgba(52,181,250,0.45) 0deg, transparent 70deg);"></span>
+                        <img src="~/Img/logo.png" alt="" class="w-6 h-6 rounded-full bg-light-surface-container-lowest p-0.5 object-contain relative z-10 shadow-sm">
+                    </div>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                    @foreach (var reason in Model.MatchReasons)
+                    {
+                        <div class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-lg bg-dark-surface-container border border-dark-outline-variant/60 text-dark-on-surface font-label text-label-sm">
+                            <span class="material-symbols-outlined text-title-md text-success-container shrink-0" aria-hidden="true">check_circle</span>
+                            <span>@reason</span>
+                        </div>
+                    }
+                </div>
             </div>
-            <div class="flex flex-col gap-gutter-xs">
-              @foreach (var reason in Model.MatchReasons)
-{
-<div data-design-text-token="label-sm" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-lg bg-dark-surface-container border border-dark-outline-variant/60 text-dark-on-surface font-label text-label-sm">
-                <span class="material-symbols-outlined text-title-md text-success-container shrink-0" aria-hidden="true">check_circle</span>
-                <span>@reason</span>
-              </div>
-}
-            </div>
-          </div>
         </div>
-      </section>
+    </section>
 
-      <section id="verify-card" class="tactile-card spotlight-card lg:col-span-6 bg-dark-surface-container border border-dark-outline-variant/80 rounded-xl p-gutter-lg flex flex-col gap-gutter-md shadow-xl">
+    <section id="verify-card" class="tactile-card bg-dark-surface-container border border-dark-outline-variant/80 rounded-xl p-gutter-lg flex flex-col gap-gutter-md shadow-sm">
         <div class="flex items-start gap-gutter-md relative z-10">
-          <div id="shield-badge" class="w-11 h-11 rounded-lg bg-dark-secondary-container/80 text-dark-on-secondary-container border border-dark-secondary/30 flex items-center justify-center shrink-0 transition-colors duration-300 shadow-md">
-            <span class="material-symbols-outlined" aria-hidden="true">shield_lock</span>
-          </div>
-          <div>
-            <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface">سؤال التحقق من الواجد</h2>
-            <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">أجب بدقة عن السؤال التالي لفتح المحادثة المباشرة وتنسيق استلام الغرض.</p>
-          </div>
+            <div id="shield-badge" class="w-11 h-11 rounded-lg bg-dark-secondary-container/80 text-dark-on-secondary-container border border-dark-secondary/30 flex items-center justify-center shrink-0 transition-colors duration-300 shadow-sm">
+                <span class="material-symbols-outlined" aria-hidden="true">shield_lock</span>
+            </div>
+            <div>
+                <h2 class="font-title text-title-lg text-dark-on-surface">سؤال التحقق من الواجد</h2>
+                <p class="font-body text-body-md text-dark-on-surface-variant">أجب بدقة عن السؤال التالي لفتح المحادثة المباشرة وتنسيق استلام الغرض.</p>
+            </div>
         </div>
 
         <blockquote class="p-gutter-md rounded-lg bg-dark-surface-container-low border border-dark-outline-variant/80 relative z-10">
-          <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-primary block mb-gutter-xs">السؤال السري:</span>
-          <p data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">«@Model.SecretQuestion»</p>
+            <span class="font-label text-label-sm text-dark-primary block mb-gutter-xs">السؤال السري:</span>
+            <p class="font-title text-title-md text-dark-on-surface">«@Model.SecretQuestion»</p>
         </blockquote>
 
         <div id="verify-success" hidden class="toast-pop p-gutter-md rounded-lg bg-success-container border border-success text-on-success-container flex items-center gap-gutter-sm relative z-10">
-          <span class="material-symbols-outlined text-title-lg text-success" aria-hidden="true">verified</span>
-          <div>
-            <div data-design-text-token="title-md" class="font-title text-title-md">تم التحقق بنجاح!</div>
-            <div data-design-text-token="body-md" class="font-body text-body-md">تطابقت إجابتك — يمكنك الآن مراسلة الواجد وتنسيق التسليم.</div>
-          </div>
+            <span class="material-symbols-outlined text-title-lg text-success" aria-hidden="true">verified</span>
+            <div>
+                <div class="font-title text-title-md">تم التحقق بنجاح!</div>
+                <div class="font-body text-body-md">تطابقت إجابتك — يمكنك الآن مراسلة الواجد وتنسيق التسليم.</div>
+            </div>
         </div>
 
         <form asp-controller="Matches" asp-action="Verify" asp-route-id="@Model.MatchId" method="post" id="verify-form" class="flex flex-col gap-gutter-md relative z-10">
-        <div asp-validation-summary="ModelOnly" class="rounded-lg border border-dark-error/40 bg-dark-error-container text-dark-on-error-container px-gutter-md py-gutter-sm font-body text-body-md"></div>
-        @if (Model.IsLocked) { <p role="alert" class="rounded-lg border border-dark-error/40 bg-dark-error-container text-dark-on-error-container px-gutter-md py-gutter-sm font-body text-body-md">تم قفل التحقق مؤقتاً. حاول بعد @Model.LockedMinutes دقيقة.</p> }
-          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
-            <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface">إجابتك</span>
-            <input id="verify-input" name="SubmittedAnswer" disabled="@Model.IsLocked" type="text" placeholder="اكتب الإجابة الدقيقة هنا..." class="w-full rounded-lg border border-dark-outline-variant bg-dark-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-dark-on-surface placeholder:text-dark-on-surface-variant focus:border-dark-primary focus:ring-2 focus:ring-dark-primary/25 focus:outline-none transition-all duration-150">
-            <span id="verify-error" hidden data-design-text-token="body-md" class="font-body text-body-md text-dark-error">يرجى كتابة إجابتك أولاً قبل التحقق.</span>
-            <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">تُفحص الإجابة بتشفير Argon2id ولا يراها الطرف الآخر</span>
-          </label>
+            <div asp-validation-summary="ModelOnly" class="rounded-lg border border-dark-error/40 bg-dark-error-container text-dark-on-error-container px-gutter-md py-gutter-sm font-body text-body-md"></div>
+            @if (Model.IsLocked)
+            {
+                <p role="alert" class="rounded-lg border border-dark-error/40 bg-dark-error-container text-dark-on-error-container px-gutter-md py-gutter-sm font-body text-body-md">تم قفل التحقق مؤقتاً. حاول بعد @Model.LockedMinutes دقيقة.</p>
+            }
+            <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-lg text-dark-on-surface">إجابتك</span>
+                <input id="verify-input" name="SubmittedAnswer" disabled="@Model.IsLocked" type="text" placeholder="اكتب الإجابة الدقيقة هنا..." class="w-full rounded-lg border border-dark-outline-variant bg-dark-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-dark-on-surface placeholder:text-dark-on-surface-variant focus:border-dark-primary focus:ring-2 focus:ring-dark-primary/25 focus:outline-none transition-all duration-150">
+                <span id="verify-error" hidden class="font-body text-body-md text-dark-error">يرجى كتابة إجابتك أولاً قبل التحقق.</span>
+                <span class="font-body text-body-md text-dark-on-surface-variant">تُفحص الإجابة بتشفير Argon2id ولا يراها الطرف الآخر</span>
+            </label>
 
-          <button id="verify-submit" type="submit" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="tactile-btn btn-shimmer group w-full inline-flex items-center justify-center gap-gutter-sm bg-dark-primary text-dark-on-primary hover:bg-dark-primary-container font-label text-label-lg px-gutter-lg py-gutter-sm rounded-lg shadow-lg shadow-dark-primary/20">
-            <span class="material-symbols-outlined text-title-md group-hover:scale-110" aria-hidden="true">lock_open</span>
-            <span data-design-text-token="label-lg">تحقق وافتح المحادثة</span>
-          </button>
+            <button id="verify-submit" type="submit" class="tactile-btn group w-full inline-flex items-center justify-center gap-gutter-sm bg-dark-primary text-dark-on-primary hover:bg-dark-primary-container font-label text-label-lg px-gutter-lg py-gutter-sm rounded-lg shadow-sm">
+                <span class="material-symbols-outlined text-title-md group-hover:scale-110" aria-hidden="true">lock_open</span>
+                <span>تحقق وافتح المحادثة</span>
+            </button>
         </form>
 
         <div class="flex items-center justify-between pt-gutter-sm border-t border-dark-outline-variant/40 relative z-10">
-          <div class="flex items-center gap-gutter-xs text-dark-on-surface-variant">
-                          <span class="material-symbols-outlined text-title-md text-dark-tertiary" aria-hidden="true">info</span>
-            <span id="attempts-text" data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant tabular-nums">متبقي @Model.RemainingAttempts محاولات تحقق لحماية الخصوصية</span>
-          </div>
-          <button id="dismiss-btn" type="submit" class="tactile-btn text-dark-on-surface-variant hover:text-dark-error font-label text-label-lg underline" form="dismiss-form">
-            <span data-design-text-token="label-lg">هذا ليس غرضي</span>
-          </button>
+            <div class="flex items-center gap-gutter-xs text-dark-on-surface-variant">
+                <span class="material-symbols-outlined text-title-md text-dark-tertiary" aria-hidden="true">info</span>
+                <span id="attempts-text" class="font-body text-body-md text-dark-on-surface-variant tabular-nums">متبقي @Model.RemainingAttempts محاولات تحقق لحماية الخصوصية</span>
+            </div>
+            <button id="dismiss-btn" type="submit" class="tactile-btn text-dark-on-surface-variant hover:text-dark-error font-label text-label-lg underline" form="dismiss-form">
+                <span>هذا ليس غرضي</span>
+            </button>
         </div>
-      </section>
+    </section>
+</div>
 
-    </div>
-
-  <form id="dismiss-form" asp-controller="Matches" asp-action="Dismiss" asp-route-id="@Model.MatchId" method="post"></form>
+<form id="dismiss-form" asp-controller="Matches" asp-action="Dismiss" asp-route-id="@Model.MatchId" method="post"></form>
 
 @section Scripts {
     <script>
@@ -127,13 +147,14 @@
             var error = document.getElementById('verify-error');
             if (!form || !input) return;
             form.addEventListener('submit', function (e) {
-                if (!input.disabled && !input.value.trim()) {
+                if (!input) return;
+                var val = String(Object(input).value || '').trim();
+                if (!input.hasAttribute('disabled') && !val) {
                     e.preventDefault();
-                    if (error) error.hidden = false;
+                    if (error) error.removeAttribute('hidden');
                     input.focus();
                 }
             });
         })();
     </script>
 }
-

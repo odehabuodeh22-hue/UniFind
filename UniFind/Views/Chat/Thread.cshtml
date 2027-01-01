@@ -5,9 +5,42 @@
     ViewData["Wide"] = true;
 }
 
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+@section Styles {
+    <style>
+        .zu-chat-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+            align-items: start;
+        }
 
-    <aside class="lg:col-span-4 rounded-2xl border border-dark-outline-variant/80 bg-dark-surface-container overflow-hidden shadow-lg order-2 lg:order-1">
+        .zu-chat-sidebar {
+            order: 2;
+        }
+
+        .zu-chat-panel {
+            order: 1;
+        }
+
+        @@media (min-width: 1024px) {
+            .zu-chat-grid {
+                grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+            }
+
+            .zu-chat-sidebar {
+                order: 1;
+            }
+
+            .zu-chat-panel {
+                order: 2;
+            }
+        }
+    </style>
+}
+
+<div class="zu-chat-grid">
+
+    <aside class="zu-chat-sidebar rounded-2xl border border-dark-outline-variant/80 bg-dark-surface-container overflow-hidden shadow-sm">
         <div class="p-gutter-md flex items-center justify-between gap-gutter-sm border-b border-dark-outline-variant/60">
             <h2 class="font-title text-title-md text-dark-on-surface">المحادثات</h2>
             <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-dark-secondary-container text-dark-on-secondary-container font-label text-label-sm">@Model.Threads.Count</span>
@@ -51,7 +84,7 @@
         </div>
     </aside>
 
-    <div class="lg:col-span-8 rounded-2xl border border-dark-outline-variant/80 bg-dark-surface-container flex flex-col overflow-hidden shadow-lg order-1 lg:order-2">
+    <div class="zu-chat-panel rounded-2xl border border-dark-outline-variant/80 bg-dark-surface-container flex flex-col overflow-hidden shadow-sm">
 
         <div class="p-gutter-md flex items-start justify-between flex-wrap gap-gutter-sm border-b border-dark-outline-variant/60">
             <div class="min-w-0">
@@ -74,7 +107,7 @@
             @if (Model.CanMarkReturned)
             {
                 <form asp-action="MarkReturned" asp-route-id="@Model.ThreadId" method="post" onsubmit="return confirm('هل استلمت الغرض فعلاً؟');">
-                    <button type="submit" class="tactile-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-lg bg-success text-on-success font-label text-label-lg shadow-md">
+                    <button type="submit" class="tactile-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-lg bg-success text-on-success font-label text-label-lg shadow-sm">
                         <span class="material-symbols-outlined text-title-md" aria-hidden="true">task_alt</span>
                         <span>تم الاستلام</span>
                     </button>
@@ -137,7 +170,7 @@
             </div>
             <div class="p-gutter-md border-t border-dark-outline-variant/60 flex items-center gap-gutter-sm">
                 <input id="chat-input" maxlength="1000" autocomplete="off" placeholder="اكتب رسالتك هنا..." aria-label="نص الرسالة" class="flex-1 rounded-lg bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface px-gutter-md py-gutter-sm font-body text-body-md focus:border-dark-primary focus:ring-2 focus:ring-dark-primary/25 focus:outline-none" />
-                <button id="chat-send" type="button" aria-label="إرسال" class="tactile-btn inline-flex items-center justify-center w-11 h-11 rounded-lg bg-dark-primary text-dark-on-primary shadow-md">
+                <button id="chat-send" type="button" aria-label="إرسال" class="tactile-btn inline-flex items-center justify-center w-11 h-11 rounded-lg bg-dark-primary text-dark-on-primary shadow-sm">
                     <span class="material-symbols-outlined">send</span>
                 </button>
             </div>

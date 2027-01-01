@@ -24,19 +24,144 @@
     <link rel="icon" href="~/Img/logo.png" />
     <script>try { if (localStorage.getItem('unifind-theme') === 'light') document.documentElement.classList.remove('dark'); } catch (e) { }</script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&family=Tajawal:wght@400;500;700;800&family=Source+Code+Pro:wght@400;600;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block" rel="stylesheet" />
     <link rel="stylesheet" href="~/css/tailwind.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
+    <style>
+        #main-header {
+            background-color: transparent;
+            border-bottom: 1px solid transparent;
+            box-shadow: none;
+            transition: background-color 220ms ease, border-color 220ms ease, backdrop-filter 220ms ease;
+        }
+
+            #main-header.is-scrolled {
+                background-color: rgba(9, 13, 22, 0.80);
+                backdrop-filter: blur(14px);
+                -webkit-backdrop-filter: blur(14px);
+                border-bottom-color: rgba(36, 48, 68, 0.7);
+            }
+
+        html:not(.dark) #main-header.is-scrolled {
+            background-color: rgba(244, 246, 255, 0.80);
+            border-bottom-color: rgba(208, 218, 238, 0.65);
+        }
+
+        #main-footer {
+            background-color: transparent !important;
+            border-top: none !important;
+            box-shadow: none !important;
+        }
+
+        /* Remove radial gradient color waves in Light Mode */
+        html:not(.dark) body {
+            background-color: #F4F6FF !important;
+            background-image: none !important;
+        }
+
+        /* Unified Dark Mode Overhaul */
+        html.dark body {
+            background-color: #090D16 !important;
+            background-image: none !important;
+            color: #F1F5F9 !important;
+        }
+
+        html.dark .bg-dark-background,
+        html.dark .bg-dark-surface {
+            background-color: #090D16 !important;
+        }
+
+        html.dark .bg-dark-surface-container {
+            background-color: #111827 !important;
+        }
+
+        html.dark .bg-dark-surface-container-low {
+            background-color: #0D1320 !important;
+        }
+
+        html.dark .bg-dark-surface-container-lowest {
+            background-color: #0B101B !important;
+        }
+
+        html.dark .bg-dark-surface-container-high {
+            background-color: #1A2333 !important;
+        }
+
+        html.dark .bg-dark-surface-container-highest {
+            background-color: #243044 !important;
+        }
+
+        html.dark [class*="bg-dark-surface-container/"] {
+            background-color: rgba(17, 24, 39, 0.78) !important;
+        }
+
+        html.dark [class*="bg-dark-surface-container-low/"] {
+            background-color: rgba(13, 19, 32, 0.78) !important;
+        }
+
+        html.dark [class*="border-dark-outline-variant"] {
+            border-color: #243044 !important;
+        }
+
+        html.dark .text-dark-on-surface {
+            color: #F1F5F9 !important;
+        }
+
+        html.dark .text-dark-on-surface-variant {
+            color: #94A3B8 !important;
+        }
+
+        html.dark .bg-dark-primary {
+            background-color: #3B82F6 !important;
+            color: #FFFFFF !important;
+        }
+
+            html.dark .bg-dark-primary:hover,
+            html.dark .hover\:bg-dark-primary-container:hover {
+                background-color: #2563EB !important;
+            }
+
+        html.dark .text-dark-on-primary {
+            color: #FFFFFF !important;
+        }
+
+        html.dark .text-dark-primary {
+            color: #60A5FA !important;
+        }
+
+        html.dark .bg-dark-primary\/15,
+        html.dark .bg-dark-primary\/20 {
+            background-color: rgba(59, 130, 246, 0.16) !important;
+        }
+
+        html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]),
+        html.dark select,
+        html.dark textarea {
+            background-color: #111827 !important;
+            color: #F1F5F9 !important;
+            border-color: #283448 !important;
+            color-scheme: dark;
+        }
+
+            html.dark input::placeholder,
+            html.dark textarea::placeholder {
+                color: #7E8BA3 !important;
+            }
+
+            html.dark select option {
+                background-color: #111827;
+                color: #F1F5F9;
+            }
+
+        html.dark .tactile-card:hover {
+            box-shadow: 0 14px 30px -10px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(96, 165, 250, 0.35) !important;
+        }
+    </style>
     @await RenderSectionAsync("Styles", required: false)
 </head>
 <body class="bg-dark-surface text-dark-on-surface font-body min-h-screen flex flex-col relative">
-    <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10" aria-hidden="true">
-        <div class="absolute -top-40 right-1/4 w-[520px] h-[520px] rounded-full bg-dark-primary/10 blur-3xl"></div>
-        <div class="absolute top-1/3 -left-32 w-[420px] h-[420px] rounded-full bg-dark-secondary/10 blur-3xl"></div>
-    </div>
-
-    <header class="sticky top-0 z-30 bg-dark-surface-container-low/80 backdrop-blur-xl border-b border-dark-outline-variant/60 shadow-lg">
+    <header id="main-header" class="sticky top-0 z-30 bg-transparent">
         <div class="max-w-7xl mx-auto px-gutter-md lg:px-page-margin h-16 flex items-center justify-between gap-gutter-md">
             <div class="flex items-center gap-gutter-lg min-w-0">
                 @if (isAuth)
@@ -135,7 +260,6 @@
         </div>
     </header>
 
-    
     <main class="flex-1 w-full max-w-7xl mx-auto px-gutter-md lg:px-page-margin py-gutter-lg @(isAuth ? "pb-24 lg:pb-gutter-xl" : "pb-gutter-xl") flex flex-col gap-gutter-lg @(ViewData["Auth"] as bool? == true ? "justify-center" : "")">
         @if (TempData["Success"] is string ok)
         {
@@ -173,9 +297,8 @@
 
         @RenderBody()
     </main>
-    
 
-    <footer class="bg-dark-surface-container-low border-t border-dark-outline-variant/60 py-gutter-md mt-auto">
+    <footer id="main-footer" class="bg-transparent py-gutter-md mt-auto">
         <div class="max-w-7xl mx-auto px-gutter-md lg:px-page-margin flex flex-wrap items-center justify-between gap-gutter-sm">
             <div class="flex items-center gap-gutter-sm">
                 <img src="~/Img/logo.png" alt="" width="24" height="24" class="w-6 h-6 rounded-full border border-dark-outline-variant object-contain" />
@@ -204,6 +327,22 @@
     <div id="toast-container" aria-live="polite" class="fixed bottom-24 lg:bottom-5 left-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <script src="~/js/app.js" asp-append-version="true"></script>
+    <script>
+        (function () {
+            var hdr = document.getElementById('main-header');
+            if (!hdr) return;
+            function syncHeader() {
+                if (!hdr) return;
+                if (window.scrollY > 12) {
+                    hdr.classList.add('is-scrolled');
+                } else {
+                    hdr.classList.remove('is-scrolled');
+                }
+            }
+            window.addEventListener('scroll', syncHeader, { passive: true });
+            syncHeader();
+        })();
+    </script>
     @if (User.Identity?.IsAuthenticated == true)
     {
         <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
