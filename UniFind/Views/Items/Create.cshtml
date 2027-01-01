@@ -4,6 +4,39 @@
     ViewData["Subtitle"] = "أدخل تفاصيل الغرض بدقة لتفعيل المطابقة الذكية داخل الحرم الجامعي.";
 }
 
+@section Styles {
+    <style>
+        .zu-create-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+            align-items: start;
+        }
+
+        .zu-two-col {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        @@media (min-width: 640px) {
+            .zu-two-col {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @@media (min-width: 1024px) {
+            .zu-create-grid {
+                grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+            }
+
+            .zu-create-span-all {
+                grid-column: 1 / -1;
+            }
+        }
+    </style>
+}
+
 @section PageActions {
     <a asp-controller="Home" asp-action="Index" class="tactile-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-lg bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface hover:border-dark-primary font-label text-label-lg">
         <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
@@ -11,11 +44,11 @@
     </a>
 }
 
-<form asp-controller="Items" asp-action="Create" method="post" enctype="multipart/form-data" id="report-form" class="anim-enter grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
-    <div asp-validation-summary="ModelOnly" class="lg:col-span-12 rounded-lg border border-dark-error/40 bg-dark-error-container text-dark-on-error-container px-gutter-md py-gutter-sm font-body text-body-md"></div>
+<form asp-controller="Items" asp-action="Create" method="post" enctype="multipart/form-data" id="report-form" class="anim-enter zu-create-grid">
+    <div asp-validation-summary="ModelOnly" class="zu-create-span-all rounded-lg border border-dark-error/40 bg-dark-error-container text-dark-on-error-container px-gutter-md py-gutter-sm font-body text-body-md"></div>
     <input type="hidden" asp-for="Type" id="TypeField" />
 
-    <div class="lg:col-span-7 bg-dark-surface-container border border-dark-outline-variant rounded-2xl p-gutter-lg flex flex-col gap-gutter-md shadow-xl">
+    <div class="bg-dark-surface-container border border-dark-outline-variant rounded-2xl p-gutter-lg flex flex-col gap-gutter-md shadow-sm">
         <div class="flex flex-col gap-gutter-xs">
             <span class="font-label text-label-lg text-dark-on-surface">نوع البلاغ</span>
             <div class="grid grid-cols-2 gap-gutter-sm p-gutter-xs rounded-xl bg-dark-surface-container-low border border-dark-outline-variant">
@@ -36,7 +69,7 @@
             <span asp-validation-for="Title" class="font-body text-label-sm text-dark-error"></span>
         </label>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+        <div class="zu-two-col">
             <label class="flex flex-col gap-gutter-xs">
                 <span class="font-label text-label-lg text-dark-on-surface">الفئة</span>
                 <select asp-for="CategoryId" asp-items="@(new SelectList(Model.Categories, "Id", "Name"))" class="w-full rounded-lg border border-dark-outline-variant bg-dark-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-dark-on-surface focus:border-dark-primary focus:ring-2 focus:ring-dark-primary/25 focus:outline-none">
@@ -73,8 +106,8 @@
         </div>
     </div>
 
-    <div class="lg:col-span-5 flex flex-col gap-gutter-lg">
-        <div id="secret-section" class="bg-dark-surface-container border border-dark-primary/30 rounded-2xl p-gutter-lg flex flex-col gap-gutter-md shadow-xl">
+    <div class="flex flex-col gap-gutter-lg">
+        <div id="secret-section" class="bg-dark-surface-container border border-dark-primary/30 rounded-2xl p-gutter-lg flex flex-col gap-gutter-md shadow-sm">
             <div class="flex items-start gap-gutter-sm">
                 <div class="w-10 h-10 rounded-lg bg-dark-primary/15 text-dark-primary border border-dark-primary/30 flex items-center justify-center shrink-0">
                     <span class="material-symbols-outlined text-title-md" aria-hidden="true">shield_lock</span>
@@ -96,8 +129,8 @@
             </label>
         </div>
 
-        <div class="bg-dark-surface-container border border-dark-outline-variant rounded-2xl p-gutter-lg flex flex-col gap-gutter-sm shadow-xl">
-            <button type="submit" class="tactile-btn btn-shimmer w-full inline-flex items-center justify-center gap-gutter-sm bg-dark-primary text-dark-on-primary hover:bg-dark-primary-container font-label text-label-lg px-gutter-lg py-gutter-md rounded-lg shadow-lg">
+        <div class="bg-dark-surface-container border border-dark-outline-variant rounded-2xl p-gutter-lg flex flex-col gap-gutter-sm shadow-sm">
+            <button type="submit" class="tactile-btn w-full inline-flex items-center justify-center gap-gutter-sm bg-dark-primary text-dark-on-primary hover:bg-dark-primary-container font-label text-label-lg px-gutter-lg py-gutter-md rounded-lg shadow-sm">
                 <span class="material-symbols-outlined text-title-md" aria-hidden="true">publish</span>
                 <span>نشر البلاغ وتفعيل الرادار الذكي</span>
             </button>
@@ -118,27 +151,45 @@
             var empty = document.getElementById('photo-empty');
 
             function paint() {
-                var type = field.value || 'Found';
+                var type = (field && Object(field).value) || 'Found';
                 buttons.forEach(function (b) {
-                    var on = b.dataset.type === type;
+                    var on = b.getAttribute('data-type') === type;
                     b.className = 'type-choice tactile-btn flex items-center justify-center gap-gutter-xs py-gutter-sm rounded-lg font-label text-label-lg ' + (on
-                        ? 'bg-dark-primary text-dark-on-primary shadow-md'
+                        ? 'bg-dark-primary text-dark-on-primary shadow-sm'
                         : 'text-dark-on-surface-variant hover:text-dark-on-surface');
                 });
-                if (secret) secret.hidden = type === 'Lost';
+                if (secret) {
+                    if (type === 'Lost') {
+                        secret.setAttribute('hidden', '');
+                    } else {
+                        secret.removeAttribute('hidden');
+                    }
+                }
             }
 
             buttons.forEach(function (b) {
-                b.addEventListener('click', function () { field.value = b.dataset.type; paint(); });
+                b.addEventListener('click', function () {
+                    if (field) {
+                        Object(field).value = b.getAttribute('data-type') || 'Found';
+                    }
+                    paint();
+                });
             });
 
             if (photo) {
                 photo.addEventListener('change', function () {
-                    var file = photo.files && photo.files[0];
-                    if (!file) { preview.hidden = true; empty.hidden = false; return; }
-                    preview.src = URL.createObjectURL(file);
-                    preview.hidden = false;
-                    empty.hidden = true;
+                    var files = Object(photo).files;
+                    var file = files && files[0];
+                    if (!file) {
+                        if (preview) preview.setAttribute('hidden', '');
+                        if (empty) empty.removeAttribute('hidden');
+                        return;
+                    }
+                    if (preview) {
+                        Object(preview).src = URL.createObjectURL(file);
+                        preview.removeAttribute('hidden');
+                    }
+                    if (empty) empty.setAttribute('hidden', '');
                 });
             }
             paint();

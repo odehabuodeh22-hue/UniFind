@@ -5,9 +5,25 @@
     ViewData["HidePageHead"] = true;
 }
 
-<section class="anim-enter auth-card mx-auto bg-dark-surface-container border border-dark-outline-variant rounded-2xl p-gutter-lg sm:p-8 shadow-2xl flex flex-col gap-gutter-md">
+@section Styles {
+    <style>
+        .zu-two-col {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        @@media (min-width: 640px) {
+            .zu-two-col {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+    </style>
+}
+
+<section class="anim-enter auth-card mx-auto bg-dark-surface-container border border-dark-outline-variant rounded-2xl p-gutter-lg sm:p-8 shadow-sm flex flex-col gap-gutter-md">
     <div class="text-center flex flex-col items-center gap-gutter-xs">
-        <div class="w-16 h-16 rounded-full bg-light-surface-container-lowest p-1.5 border-2 border-dark-primary/50 shadow-lg mb-1">
+        <div class="w-16 h-16 rounded-full bg-light-surface-container-lowest p-1.5 border-2 border-dark-primary/50 shadow-sm mb-1">
             <img src="~/Img/logo.png" alt="شعار جامعة الزرقاء" class="w-full h-full object-contain rounded-full" />
         </div>
         <h1 class="font-headline text-headline-lg text-dark-on-surface">إنشاء حساب جديد</h1>
@@ -37,7 +53,7 @@
             <input name="UniversityEmail" value="@Model.UniversityEmail" id="reg-email" type="email" dir="ltr" required autocomplete="username" placeholder="name@zu.edu.jo" class="w-full px-3 py-2.5 rounded-lg bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface placeholder:text-dark-on-surface-variant font-mono text-mono-sm focus:border-dark-primary focus:ring-2 focus:ring-dark-primary/25 focus:outline-none" />
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+        <div class="zu-two-col">
             <div>
                 <label for="reg-pass" class="block font-label text-label-lg text-dark-on-surface mb-1">كلمة المرور</label>
                 <input name="Password" id="reg-pass" type="password" required minlength="8" autocomplete="new-password" placeholder="8 أحرف فأكثر" class="w-full px-3 py-2.5 rounded-lg bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface placeholder:text-dark-on-surface-variant focus:border-dark-primary focus:ring-2 focus:ring-dark-primary/25 focus:outline-none" />
@@ -48,7 +64,7 @@
             </div>
         </div>
 
-        <button type="submit" class="tactile-btn btn-shimmer w-full inline-flex items-center justify-center gap-gutter-sm bg-dark-primary text-dark-on-primary hover:bg-dark-primary-container font-label text-label-lg px-gutter-lg py-gutter-sm rounded-lg shadow-lg mt-2">
+        <button type="submit" class="tactile-btn w-full inline-flex items-center justify-center gap-gutter-sm bg-dark-primary text-dark-on-primary hover:bg-dark-primary-container font-label text-label-lg px-gutter-lg py-gutter-sm rounded-lg shadow-sm mt-2">
             <span class="material-symbols-outlined text-title-md" aria-hidden="true">person_add</span>
             <span>إنشاء الحساب الجامعي</span>
         </button>

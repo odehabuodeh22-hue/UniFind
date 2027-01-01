@@ -5,16 +5,61 @@
     var initial = string.IsNullOrEmpty(Model.FullName) ? "؟" : Model.FullName.Substring(0, 1);
 }
 
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+@section Styles {
+    <style>
+        .zu-profile-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+            align-items: start;
+        }
 
-    <aside class="lg:col-span-4 bg-dark-surface-container border border-dark-outline-variant rounded-2xl p-gutter-lg shadow-xl flex flex-col items-center text-center gap-gutter-md">
+        .zu-steps-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.75rem;
+        }
+
+        .zu-two-col {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        @@media (min-width: 640px) {
+            .zu-steps-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @@media (min-width: 768px) {
+            .zu-two-col {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @@media (min-width: 1024px) {
+            .zu-profile-grid {
+                grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+            }
+
+            .zu-steps-grid {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+        }
+    </style>
+}
+
+<div class="zu-profile-grid">
+
+    <aside class="bg-dark-surface-container border border-dark-outline-variant rounded-2xl p-gutter-lg shadow-sm flex flex-col items-center text-center gap-gutter-md">
         @if (!string.IsNullOrEmpty(Model.ImagePath))
         {
             <img src="@Model.ImagePath" alt="@Model.FullName" class="w-24 h-24 rounded-full object-cover border-2 border-dark-primary/40" />
         }
         else
         {
-            <div class="w-24 h-24 rounded-full bg-gradient-to-br from-dark-primary to-dark-secondary text-dark-on-primary flex items-center justify-center font-headline text-headline-lg" aria-hidden="true">@initial</div>
+            <div class="w-24 h-24 rounded-full bg-dark-primary text-dark-on-primary flex items-center justify-center font-headline text-headline-lg border-2 border-dark-primary/40" aria-hidden="true">@initial</div>
         }
 
         <div class="flex flex-col items-center gap-1">
@@ -60,7 +105,7 @@
         </div>
     </aside>
 
-    <div class="lg:col-span-8 flex flex-col gap-gutter-md">
+    <div class="flex flex-col gap-gutter-md">
         <div class="flex items-center justify-between gap-gutter-sm">
             <h2 class="font-title text-title-lg text-dark-on-surface">بلاغاتي النشطة</h2>
             <a asp-controller="Items" asp-action="Index" class="font-label text-label-lg text-dark-primary hover:underline">كل البلاغات</a>
@@ -68,7 +113,7 @@
 
         @if (Model.ActiveReports.Count == 0)
         {
-            <div class="bg-dark-surface-container border border-dark-outline-variant rounded-2xl p-gutter-lg shadow-lg text-center flex flex-col items-center gap-gutter-sm">
+            <div class="bg-dark-surface-container border border-dark-outline-variant rounded-2xl p-gutter-lg shadow-sm text-center flex flex-col items-center gap-gutter-sm">
                 <span class="material-symbols-outlined text-headline-md text-dark-primary" aria-hidden="true">inventory_2</span>
                 <p class="font-body text-body-md text-dark-on-surface-variant">ما عندك بلاغات نشطة.</p>
                 <a asp-controller="Items" asp-action="Create" class="tactile-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-lg bg-dark-primary text-dark-on-primary font-label text-label-lg">بلاغ جديد</a>
@@ -77,7 +122,7 @@
 
         @foreach (var r in Model.ActiveReports)
         {
-            <article class="anim-enter bg-dark-surface-container border border-dark-outline-variant rounded-2xl p-gutter-lg shadow-lg flex flex-col gap-gutter-sm">
+            <article class="anim-enter bg-dark-surface-container border border-dark-outline-variant rounded-2xl p-gutter-lg shadow-sm flex flex-col gap-gutter-sm">
                 <div class="flex flex-wrap items-center justify-between gap-gutter-xs">
                     <h3 class="font-title text-title-md text-dark-on-surface">@r.Title</h3>
                     <span class="font-mono text-mono-sm text-dark-primary" dir="ltr">#@r.ReferenceCode</span>
@@ -92,7 +137,7 @@
                         "تأكيد «تم التسليم»"
                     };
                 }
-                <ol class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-sm">
+                <ol class="zu-steps-grid">
                     @for (var step = 1; step <= 4; step++)
                     {
                         var done = step <= r.Stage;
@@ -126,7 +171,7 @@
             </article>
         }
 
-        <div class="bg-dark-surface-container border border-dark-outline-variant rounded-2xl p-gutter-lg grid grid-cols-1 md:grid-cols-2 gap-gutter-md shadow-lg">
+        <div class="bg-dark-surface-container border border-dark-outline-variant rounded-2xl p-gutter-lg zu-two-col shadow-sm">
             <div class="p-gutter-md rounded-xl border border-dark-outline-variant/80 flex gap-gutter-sm">
                 <span class="material-symbols-outlined text-dark-primary" aria-hidden="true">notifications_active</span>
                 <div>

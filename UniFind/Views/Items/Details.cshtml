@@ -5,24 +5,50 @@
     ViewData["Subtitle"] = "تفاصيل البلاغ رقم #" + i.ReferenceCode;
 }
 
+@section Styles {
+    <style>
+        .zu-details-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+        }
 
+        .zu-meta-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
 
-    @section PageActions {
-      <a href="@Url.Action("Index","Home")" class="tactile-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-lg border border-dark-outline-variant text-dark-on-surface hover:border-dark-primary font-label text-label-lg">
+        @@media (min-width: 640px) {
+            .zu-meta-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @@media (min-width: 1024px) {
+            .zu-details-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+    </style>
+}
+
+@section PageActions {
+    <a href="@Url.Action("Index", "Home")" class="tactile-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-lg bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface hover:border-dark-primary font-label text-label-lg">
         <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
         <span>العودة للرئيسية</span>
-      </a>
-    }
-    <nav aria-label="مسار التنقل" class="flex items-center gap-gutter-xs text-dark-on-surface-variant font-body text-body-md">
-      <a href="@Url.Action("Index","Home")" class="hover:text-dark-primary">الرئيسية</a>
-      <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_left</span>
-      <a asp-action="Index" class="hover:text-dark-primary">بلاغاتي</a>
-      <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_left</span>
-      <span class="text-dark-on-surface">تفاصيل البلاغ</span>
-    </nav>
+    </a>
+}
 
-    <section class="tactile-card anim-enter bg-dark-surface-container border border-dark-outline-variant rounded-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 shadow-xl">
-      <div class="lg:col-span-6 bg-dark-surface-container-low relative min-h-[320px] overflow-hidden group">
+<nav aria-label="مسار التنقل" class="flex items-center gap-gutter-xs text-dark-on-surface-variant font-body text-body-md">
+    <a href="@Url.Action("Index", "Home")" class="hover:text-dark-primary">الرئيسية</a>
+    <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_left</span>
+    <a asp-action="Index" class="hover:text-dark-primary">بلاغاتي</a>
+    <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_left</span>
+    <span class="text-dark-on-surface">تفاصيل البلاغ</span>
+</nav>
+
+<section class="tactile-card anim-enter bg-dark-surface-container border border-dark-outline-variant rounded-xl overflow-hidden zu-details-grid shadow-sm">
+    <div class="bg-dark-surface-container-low relative min-h-[320px] overflow-hidden group">
         @if (!string.IsNullOrEmpty(i.ImagePath))
         {
             <img src="@i.ImagePath" alt="@i.Title" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
@@ -35,102 +61,100 @@
             </div>
         }
         <div class="absolute top-4 right-4 z-10 flex flex-wrap items-center gap-gutter-xs">
-          <span data-design-text-token="label-sm" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-1 rounded-full bg-dark-secondary-container text-dark-on-secondary-container font-label text-label-sm shadow-md">
-            <span class="material-symbols-outlined text-label-sm" aria-hidden="true">verified</span>
-            <span>@Labels.Type(i.Type)</span>
-          </span>
-          @if (Model.IsProtected)
-{
-<span data-design-text-token="label-sm" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-1 rounded-full bg-success text-on-success font-label text-label-sm shadow-md">
-<span class="material-symbols-outlined text-label-sm" aria-hidden="true">lock</span>
-            <span>محمي بسؤال سري</span>
-          </span>
-}
+            <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-1 rounded-full bg-dark-secondary-container text-dark-on-secondary-container font-label text-label-sm shadow-sm">
+                <span class="material-symbols-outlined text-label-sm" aria-hidden="true">verified</span>
+                <span>@Labels.Type(i.Type)</span>
+            </span>
+            @if (Model.IsProtected)
+            {
+                <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-1 rounded-full bg-success text-on-success font-label text-label-sm shadow-sm">
+                    <span class="material-symbols-outlined text-label-sm" aria-hidden="true">lock</span>
+                    <span>محمي بسؤال سري</span>
+                </span>
+            }
         </div>
-      </div>
+    </div>
 
-      <div class="lg:col-span-6 p-gutter-lg flex flex-col justify-between gap-gutter-lg">
+    <div class="p-gutter-lg flex flex-col justify-between gap-gutter-lg">
         <div class="flex flex-col gap-gutter-md">
-          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
-            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-gutter-sm py-0.5 rounded bg-dark-surface-container-low border border-dark-outline-variant text-dark-primary tabular-nums" dir="ltr">#@i.ReferenceCode</span>
-            <span data-design-text-token="label-sm" class="px-gutter-sm py-0.5 rounded-full bg-info-container text-on-info-container font-label text-label-sm">@Labels.Status(i.Status)</span>
-          </div>
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+                <span class="font-mono text-mono-sm px-gutter-sm py-0.5 rounded bg-dark-surface-container-low border border-dark-outline-variant text-dark-primary tabular-nums" dir="ltr">#@i.ReferenceCode</span>
+                <span class="px-gutter-sm py-0.5 rounded-full bg-info-container text-on-info-container font-label text-label-sm">@Labels.Status(i.Status)</span>
+            </div>
 
-          <div>
-            <h2 class="font-headline text-headline-md text-dark-on-surface">@i.Title</h2>
-            <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant mt-1">@i.Description</p>
-          </div>
+            <div>
+                <h2 class="font-headline text-headline-md text-dark-on-surface">@i.Title</h2>
+                <p class="font-body text-body-md text-dark-on-surface-variant mt-1">@i.Description</p>
+            </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
-            <div class="p-gutter-sm rounded-lg bg-dark-surface-container-low border border-dark-outline-variant flex items-center gap-gutter-sm">
-              <span class="material-symbols-outlined text-title-md text-dark-primary" aria-hidden="true">category</span>
-              <div>
-                <div data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">الفئة</div>
-                <div data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface">@i.CategoryName</div>
-              </div>
+            <div class="zu-meta-grid">
+                <div class="p-gutter-sm rounded-lg bg-dark-surface-container-low border border-dark-outline-variant flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-title-md text-dark-primary" aria-hidden="true">category</span>
+                    <div>
+                        <div class="font-label text-label-sm text-dark-on-surface-variant">الفئة</div>
+                        <div class="font-label text-label-lg text-dark-on-surface">@i.CategoryName</div>
+                    </div>
+                </div>
+                <div class="p-gutter-sm rounded-lg bg-dark-surface-container-low border border-dark-outline-variant flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-title-md text-dark-secondary" aria-hidden="true">location_on</span>
+                    <div>
+                        <div class="font-label text-label-sm text-dark-on-surface-variant">الموقع</div>
+                        <div class="font-label text-label-lg text-dark-on-surface">@i.LocationName</div>
+                    </div>
+                </div>
+                <div class="p-gutter-sm rounded-lg bg-dark-surface-container-low border border-dark-outline-variant flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-title-md text-dark-primary" aria-hidden="true">person</span>
+                    <div>
+                        <div class="font-label text-label-sm text-dark-on-surface-variant">المُبلّغ</div>
+                        <div class="font-label text-label-lg text-dark-on-surface">@i.ReporterName</div>
+                    </div>
+                </div>
+                <div class="p-gutter-sm rounded-lg bg-dark-surface-container-low border border-dark-outline-variant flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-title-md text-dark-on-surface-variant" aria-hidden="true">schedule</span>
+                    <div>
+                        <div class="font-label text-label-sm text-dark-on-surface-variant">وقت النشر</div>
+                        <div class="font-label text-label-lg text-dark-on-surface">@ArabicFormat.TimeAgo(i.CreatedAt)</div>
+                    </div>
+                </div>
             </div>
-            <div class="p-gutter-sm rounded-lg bg-dark-surface-container-low border border-dark-outline-variant flex items-center gap-gutter-sm">
-              <span class="material-symbols-outlined text-title-md text-dark-secondary" aria-hidden="true">location_on</span>
-              <div>
-                <div data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">الموقع</div>
-                <div data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface">@i.LocationName</div>
-              </div>
-            </div>
-            <div class="p-gutter-sm rounded-lg bg-dark-surface-container-low border border-dark-outline-variant flex items-center gap-gutter-sm">
-              <span class="material-symbols-outlined text-title-md text-dark-primary" aria-hidden="true">person</span>
-              <div>
-                <div data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">المُبلّغ</div>
-                <div data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface">@i.ReporterName</div>
-              </div>
-            </div>
-            <div class="p-gutter-sm rounded-lg bg-dark-surface-container-low border border-dark-outline-variant flex items-center gap-gutter-sm">
-              <span class="material-symbols-outlined text-title-md text-dark-on-surface-variant" aria-hidden="true">schedule</span>
-              <div>
-                <div data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">وقت النشر</div>
-                <div data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface">@ArabicFormat.TimeAgo(i.CreatedAt)</div>
-              </div>
-            </div>
-          </div>
         </div>
 
         <div class="flex flex-col gap-gutter-sm pt-gutter-md border-t border-dark-outline-variant/60">
-          @if (!Model.IsMine && i.Status != ReportStatus.Returned)
-{
-<a href="@(i.Type == ReportType.Found ? Url.Action("Claim","Matches",new{id=i.Id}) : Url.Action("Create","Items",new{type=ReportType.Found}))" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="tactile-btn btn-shimmer w-full inline-flex items-center justify-center gap-gutter-sm bg-dark-primary text-dark-on-primary hover:bg-dark-primary-container font-label text-label-lg px-gutter-lg py-gutter-sm rounded-lg shadow-lg">
-            <span class="material-symbols-outlined text-title-md" aria-hidden="true">lock_open</span>
-            <span data-design-text-token="label-lg">@(i.Type == ReportType.Found ? "المطالبة بالغرض والتحقق السري" : "وجدتها؟")</span>
-          </a>
-}
+            @if (!Model.IsMine && i.Status != ReportStatus.Returned)
+            {
+                <a href="@(i.Type == ReportType.Found ? Url.Action("Claim", "Matches", new { id = i.Id }) : Url.Action("Create", "Items", new { type = ReportType.Found }))" class="tactile-btn w-full inline-flex items-center justify-center gap-gutter-sm bg-dark-primary text-dark-on-primary hover:bg-dark-primary-container font-label text-label-lg px-gutter-lg py-gutter-sm rounded-lg shadow-sm">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">lock_open</span>
+                    <span>@(i.Type == ReportType.Found ? "المطالبة بالغرض والتحقق السري" : "وجدتها؟")</span>
+                </a>
+            }
 
-          @if (!Model.IsMine && i.Status != ReportStatus.Returned)
-          {
-            <form asp-controller="Items" asp-action="Flag" asp-route-id="@i.Id" method="post" class="w-full">
-              <button type="submit" class="tactile-btn w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-lg border border-dark-error/40 text-dark-error hover:bg-dark-error-container font-label text-label-lg">
-                <span class="material-symbols-outlined text-title-md" aria-hidden="true">flag</span>
-                <span>الإبلاغ عن هذا البلاغ</span>
-              </button>
-            </form>
-          }
-          <div class="grid grid-cols-2 gap-gutter-sm">
-            @if (Model.CanManage && i.Status != ReportStatus.Returned)
-{
-<a href="@Url.Action("Edit","Items",new{id=i.Id})" class="tactile-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-lg bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface hover:border-dark-primary font-label text-label-lg">
-              <span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span>
-              <span data-design-text-token="label-lg">تعديل البلاغ</span>
-            </a>
-}
+            @if (!Model.IsMine && i.Status != ReportStatus.Returned)
+            {
+                <form asp-controller="Items" asp-action="Flag" asp-route-id="@i.Id" method="post" class="w-full">
+                    <button type="submit" class="tactile-btn w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-lg border border-dark-error/40 text-dark-error hover:bg-dark-error-container font-label text-label-lg">
+                        <span class="material-symbols-outlined text-title-md" aria-hidden="true">flag</span>
+                        <span>الإبلاغ عن هذا البلاغ</span>
+                    </button>
+                </form>
+            }
 
-            @if (Model.CanManage && i.Status != ReportStatus.Returned)
-{
-<a href="@Url.Action("Delete","Items",new{id=i.Id})" class="tactile-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-lg bg-dark-error-container text-dark-on-error-container font-label text-label-lg">
-              <span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span>
-              <span data-design-text-token="label-lg">حذف</span>
-            </a>
-}
+            <div class="grid grid-cols-2 gap-gutter-sm">
+                @if (Model.CanManage && i.Status != ReportStatus.Returned)
+                {
+                    <a href="@Url.Action("Edit", "Items", new { id = i.Id })" class="tactile-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-lg bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface hover:border-dark-primary font-label text-label-lg">
+                        <span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span>
+                        <span>تعديل البلاغ</span>
+                    </a>
+                }
 
-          </div>
+                @if (Model.CanManage && i.Status != ReportStatus.Returned)
+                {
+                    <a href="@Url.Action("Delete", "Items", new { id = i.Id })" class="tactile-btn inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-lg bg-dark-error-container text-dark-on-error-container font-label text-label-lg">
+                        <span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span>
+                        <span>حذف</span>
+                    </a>
+                }
+            </div>
         </div>
-      </div>
-    </section>
-
-  
+    </div>
+</section>

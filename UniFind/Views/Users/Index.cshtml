@@ -1,22 +1,167 @@
 @model List<UserRowVm>
 @{
-    ViewData["Title"] = "المستخدمون";
-    ViewData["Subtitle"] = "إدارة حسابات الطلبة والمشرفين";
+    ViewData["Title"] = "إدارة المستخدمين والفئات";
+    ViewData["Subtitle"] = "تنظيم صلاحيات الطلبة والمشرفين، وإدارة فئات الأغراض المعتمدة.";
+    var categories = ViewBag.Categories as List<CategoryRowVm> ?? new List<CategoryRowVm>();
 }
 
-<div class="flex flex-col gap-gutter-lg">
-  <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
-  <div class="lg:col-span-8 bg-dark-surface-container border border-dark-outline-variant/80 rounded-xl shadow-lg overflow-x-auto"><table class="w-full"><thead><tr><th class="p-gutter-sm text-start font-label text-label-lg text-dark-on-surface-variant"></th><th class="p-gutter-sm text-start font-label text-label-lg text-dark-on-surface-variant">الاسم</th><th class="p-gutter-sm text-start font-label text-label-lg text-dark-on-surface-variant">البريد الجامعي</th><th class="p-gutter-sm text-start font-label text-label-lg text-dark-on-surface-variant">الكلية</th><th class="p-gutter-sm text-start font-label text-label-lg text-dark-on-surface-variant">الدور</th><th class="p-gutter-sm text-start font-label text-label-lg text-dark-on-surface-variant">البلاغات</th><th class="p-gutter-sm text-start font-label text-label-lg text-dark-on-surface-variant">إجراءات</th></tr></thead><tbody>
-@foreach (var u in Model)
-{
-<tr class="border-t border-dark-outline-variant/60"><td class="p-gutter-sm font-body text-body-md text-dark-on-surface-variant">@if (!string.IsNullOrEmpty(u.ImagePath)) { <img src="@u.ImagePath" alt="@u.FullName" class="w-10 h-10 rounded-full object-cover"> } else { <span class="w-10 h-10 rounded-full bg-dark-primary text-dark-on-primary flex items-center justify-center">@u.FullName.Substring(0, 1)</span> }</td>
-<td class="p-gutter-sm font-body text-body-md text-dark-on-surface-variant">@u.FullName</td><td class="p-gutter-sm font-body text-body-md text-dark-on-surface-variant"><span class="font-mono" dir="ltr">@u.UniversityEmail</span></td><td class="p-gutter-sm font-body text-body-md text-dark-on-surface-variant">@u.CollegeName</td><td class="p-gutter-sm font-body text-body-md text-dark-on-surface-variant">@u.Role</td><td class="p-gutter-sm font-body text-body-md text-dark-on-surface-variant">@u.ReportsCount</td><td class="p-gutter-sm whitespace-nowrap"><a asp-action="Edit" asp-route-id="@u.Id" title="تعديل" class="text-dark-primary material-symbols-outlined text-title-md">edit</a> <a asp-action="Delete" asp-route-id="@u.Id" title="حذف" class="material-symbols-outlined text-title-md" style="color:#ef4444">delete</a></td></tr>
+@section Styles {
+    <style>
+        .zu-manage-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+            align-items: start;
+        }
+
+        @@media (min-width: 1024px) {
+            .zu-manage-grid {
+                grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+            }
+        }
+    </style>
 }
-  </tbody></table></div>
-  <aside class="lg:col-span-4 bg-dark-surface-container border border-dark-outline-variant/80 rounded-xl shadow-lg p-gutter-md flex flex-col gap-gutter-xs">
-    <h2 class="font-title text-title-md text-dark-on-surface">فئات الأغراض المعتمدة</h2>
-    <a asp-controller="Categories" asp-action="Create" class="tactile-btn text-center px-gutter-md py-gutter-xs rounded-lg bg-dark-primary text-dark-on-primary font-label">إضافة</a>
-    @foreach (var c in (List<CategoryRowVm>)ViewBag.Categories) { <a asp-controller="Categories" asp-action="Edit" asp-route-id="@c.Id" class="flex justify-between p-gutter-sm rounded-lg border border-dark-outline-variant text-dark-on-surface"><span>@c.NameAr</span><span class="font-mono">@c.ReportsCount</span></a> }
-  </aside>
-  </div>
+
+@section PageActions {
+    <a asp-controller="Admin" asp-action="Index" class="tactile-btn px-gutter-md py-gutter-xs rounded-lg bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-lg">نظرة عامة</a>
+    <a asp-controller="Users" asp-action="Index" class="tactile-btn px-gutter-md py-gutter-xs rounded-lg bg-dark-primary text-dark-on-primary font-label text-label-lg shadow-sm">المستخدمون والفئات</a>
+}
+
+<div class="zu-manage-grid">
+
+    <!-- Left 8 Cols: Users Table -->
+    <section class="bg-dark-surface-container border border-dark-outline-variant rounded-xl overflow-hidden shadow-sm">
+        <div class="p-gutter-md border-b border-dark-outline-variant/60 flex flex-wrap items-center justify-between gap-gutter-sm">
+            <h2 class="font-title text-title-md text-dark-on-surface">الحسابات الجامعية المسجلة</h2>
+            <div class="flex flex-wrap items-center gap-gutter-xs">
+                <input id="user-search" type="search" placeholder="بحث بالاسم أو البريد..." class="px-3 py-1.5 rounded-lg bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface placeholder:text-dark-on-surface-variant focus:border-dark-primary focus:ring-0 font-body text-body-md w-48" />
+                <select id="role-filter" aria-label="تصفية الدور" class="px-3 py-1.5 rounded-lg bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface focus:border-dark-primary focus:ring-0 font-label text-label-lg">
+                    <option value="all">كل الأدوار</option>
+                    <option value="Student">طالب</option>
+                    <option value="Moderator">مشرف</option>
+                    <option value="Admin">إدارة</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-right border-collapse">
+                <thead>
+                    <tr class="bg-dark-surface-container-low border-b border-dark-outline-variant/60 text-dark-on-surface-variant font-label text-label-sm">
+                        <th class="py-3 px-4">المستخدم</th>
+                        <th class="py-3 px-4">الكلية</th>
+                        <th class="py-3 px-4">الدور</th>
+                        <th class="py-3 px-4">البلاغات</th>
+                        <th class="py-3 px-4">إجراءات</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-dark-outline-variant/40 font-body text-body-md">
+                    @foreach (var u in Model)
+                    {
+                        var initial = string.IsNullOrEmpty(u.FullName) ? "؟" : u.FullName.Substring(0, 1);
+                        <tr class="user-row hover:bg-dark-surface-container-low/50 transition-colors" data-role="@u.Role">
+                            <td class="py-3 px-4">
+                                <div class="flex items-center gap-gutter-sm">
+                                    @if (!string.IsNullOrEmpty(u.ImagePath))
+                                    {
+                                        <img src="@u.ImagePath" alt="@u.FullName" class="w-8 h-8 rounded-full object-cover shrink-0 border border-dark-outline-variant" />
+                                    }
+                                    else
+                                    {
+                                        <span class="w-8 h-8 rounded-full bg-dark-primary/15 text-dark-primary flex items-center justify-center font-title text-title-md shrink-0">@initial</span>
+                                    }
+                                    <div>
+                                        <div class="font-label text-label-lg text-dark-on-surface">@u.FullName</div>
+                                        <div class="font-mono text-mono-sm text-dark-on-surface-variant" dir="ltr">@u.UniversityEmail</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="py-3 px-4 text-dark-on-surface-variant">@u.CollegeName</td>
+                            <td class="py-3 px-4">
+                                <span class="px-2 py-0.5 rounded-full bg-dark-surface-container-low border border-dark-outline-variant font-label text-label-sm text-dark-on-surface">@u.Role</span>
+                            </td>
+                            <td class="py-3 px-4 font-mono text-mono-sm text-dark-on-surface-variant tabular-nums" dir="ltr">@u.ReportsCount</td>
+                            <td class="py-3 px-4 whitespace-nowrap">
+                                <div class="flex items-center gap-gutter-xs">
+                                    <a asp-action="Edit" asp-route-id="@u.Id" class="tactile-btn px-2.5 py-1 rounded bg-dark-primary/15 text-dark-primary font-label text-label-sm hover:bg-dark-primary hover:text-dark-on-primary">تعديل</a>
+                                    <a asp-action="Delete" asp-route-id="@u.Id" class="tactile-btn px-2.5 py-1 rounded bg-dark-error-container text-dark-on-error-container font-label text-label-sm hover:opacity-90">حذف</a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Right 4 Cols: Categories Manager -->
+    <aside class="bg-dark-surface-container border border-dark-outline-variant rounded-xl p-gutter-md flex flex-col gap-gutter-md shadow-sm">
+        <div class="flex items-center justify-between">
+            <h2 class="font-title text-title-md text-dark-on-surface">فئات الأغراض المعتمدة</h2>
+            <span class="font-mono text-mono-sm text-dark-primary tabular-nums" dir="ltr">@categories.Count فئات</span>
+        </div>
+
+        <div class="flex items-center gap-gutter-xs">
+            <a asp-controller="Categories" asp-action="Create" class="tactile-btn flex-1 text-center px-3 py-1.5 rounded-lg bg-dark-primary text-dark-on-primary font-label text-label-lg">+ إضافة فئة جديدة</a>
+            <a asp-controller="Categories" asp-action="Index" class="tactile-btn px-3 py-1.5 rounded-lg bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-lg">إدارة الكل</a>
+        </div>
+
+        @if (categories.Count == 0)
+        {
+            <p class="font-body text-body-md text-dark-on-surface-variant">لا توجد فئات مسجلة حالياً.</p>
+        }
+        else
+        {
+            <ul class="flex flex-col gap-gutter-xs">
+                @foreach (var c in categories)
+                {
+                    <li>
+                        <a asp-controller="Categories" asp-action="Edit" asp-route-id="@c.Id" class="flex items-center justify-between p-gutter-sm rounded-lg bg-dark-surface-container-low border border-dark-outline-variant hover:border-dark-primary/60 transition-colors">
+                            <div class="flex items-center gap-gutter-sm">
+                                <span class="material-symbols-outlined text-title-md text-dark-primary" aria-hidden="true">label</span>
+                                <span class="font-label text-label-lg text-dark-on-surface">@c.NameAr</span>
+                            </div>
+                            <span class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums" dir="ltr">@c.ReportsCount</span>
+                        </a>
+                    </li>
+                }
+            </ul>
+        }
+    </aside>
+
 </div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var userSearch = document.getElementById('user-search');
+            var roleFilter = document.getElementById('role-filter');
+
+            function filterUsers() {
+                var q = userSearch ? String(Object(userSearch).value || '').trim().toLowerCase() : '';
+                var r = roleFilter ? String(Object(roleFilter).value || 'all') : 'all';
+                var rows = document.querySelectorAll('.user-row');
+
+                rows.forEach(function (row) {
+                    var rowRole = row.getAttribute('data-role') || '';
+                    var roleOk = r === 'all' || rowRole.toLowerCase() === r.toLowerCase();
+                    var rowText = (row.textContent || '').toLowerCase();
+                    var textOk = !q || rowText.indexOf(q) !== -1;
+
+                    if (roleOk && textOk) {
+                        row.removeAttribute('hidden');
+                    } else {
+                        row.setAttribute('hidden', '');
+                    }
+                });
+            }
+
+            if (userSearch) {
+                userSearch.addEventListener('input', filterUsers);
+            }
+            if (roleFilter) {
+                roleFilter.addEventListener('change', filterUsers);
+            }
+        })();
+    </script>
+}
